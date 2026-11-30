@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Modo oscuro por clase: se activa con la clase "dark" en <html>
+   (la pone el script de index.html y luego el botón de tema). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Sistema de diseño de la landing.
+   Se rellena cuando esté decidido el producto (paso 1 del plan del CLAUDE.md):
+   - colores: --color-*        → bg-*, text-*, border-*…
+   - fuentes: --font-*         → font-* (cargarlas de verdad en index.html)
+   - radios y sombras: --radius-*, --shadow-*
+   - espaciado con nombre: --spacing-*
+   - bonus: @keyframes + --animate-* */
+@theme {
+}

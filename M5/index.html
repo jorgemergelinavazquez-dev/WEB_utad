@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M5 · Pixel Perfect</title>
+    <!--
+      Pone la clase "dark" en <html> ANTES de que React pinte nada,
+      para que no haya un parpadeo en claro al cargar en modo oscuro.
+      Prioridad: lo que eligió el usuario (localStorage) > tema del sistema.
+    -->
+    <script>
+      try {
+        const guardado = localStorage.getItem('tema')
+        const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (guardado === 'oscuro' || (!guardado && sistemaOscuro)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // Si localStorage no está disponible, se queda en claro.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
