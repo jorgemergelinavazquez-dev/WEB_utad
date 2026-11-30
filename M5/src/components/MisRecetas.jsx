@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Boton } from './Boton';
 import { FormularioReceta } from './FormularioReceta';
 import { ListaMisRecetas } from './ListaMisRecetas';
 
@@ -13,17 +14,16 @@ export function MisRecetas() {
     boton.current?.focus();
   };
 
+  // Con aria-expanded="true" el Boton principal se ve hueco (ver Boton.jsx).
   const accion = (
-    <button
+    <Boton
       ref={boton}
-      type="button"
-      className="boton-principal"
       aria-expanded={abierto}
       aria-controls="compartir"
       onClick={() => (abierto ? cerrar() : setAbierto(true))}
     >
       {abierto ? '✕ Close form' : '+ Add recipe'}
-    </button>
+    </Boton>
   );
 
   return (

@@ -1,0 +1,14 @@
+// Grupos de clases de Tailwind que se repiten en varios componentes.
+// Son texto normal: Tailwind los encuentra igual al escanear este archivo.
+
+// Foco visible en todo lo interactivo. Es outline (no ring) porque el modo de
+// alto contraste de Windows respeta los outline y borra las sombras.
+export const FOCO =
+  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:focus-visible:outline-tomate-claro';
+
+// Inputs, selects y textareas del formulario. Con error (aria-invalid) el borde
+// se pone rojo y más grueso; además sale el mensaje con ⚠, no solo el color.
+export const CAMPO = `min-h-11 w-full rounded-campo border border-borde-fuerte bg-campo px-3 py-2 text-base text-tinta aria-invalid:border-2 aria-invalid:border-error dark:border-borde-noche-fuerte dark:bg-cafe-campo dark:text-crema dark:aria-invalid:border-error-claro ${FOCO}`;
+
+// Texto secundario (ayudas, metadatos).
+export const TEXTO_SUAVE = 'text-tinta-suave dark:text-crema-suave';

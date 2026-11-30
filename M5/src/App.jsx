@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import './App.css';
 import { buscarRecetas, recetaAleatoria } from './services/mealdb';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { Buscador } from './components/Buscador';
@@ -10,6 +9,8 @@ import { ListaRecetas } from './components/ListaRecetas';
 import { DetalleReceta } from './components/DetalleReceta';
 import { BotonTema } from './components/BotonTema';
 import { MisRecetas } from './components/MisRecetas';
+import { Estado } from './components/Estado';
+import { Boton } from './components/Boton';
 
 // Si el usuario nunca ha elegido tema, usamos el de su sistema operativo.
 const temaDelSistema = () =>
@@ -123,14 +124,14 @@ function App() {
           <MisRecetas />
         ) : (
           <>
-            {vista === 'resultados' && cargando && <p className="estado">Loading recipes… ⏳</p>}
+            {vista === 'resultados' && cargando && <Estado role="status">Loading recipes… ⏳</Estado>}
             {vista === 'resultados' && error && (
-              <p className="estado error" role="alert">
+              <Estado error role="alert">
                 {error.message}{' '}
-                <button type="button" onClick={() => consulta.refetch()}>
+                <Boton variante="secundario" className="ml-2 align-middle" onClick={() => consulta.refetch()}>
                   Try again
-                </button>
-              </p>
+                </Boton>
+              </Estado>
             )}
             {(vista === 'favoritas' || (!cargando && !error)) && (
               <ListaRecetas

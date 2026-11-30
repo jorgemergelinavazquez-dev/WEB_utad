@@ -288,3 +288,106 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Le cambié el alcance: primero estos componentes y el paso 6 (responsive) más tarde.
 
 ---
+
+## 24. «Estéticamente no ha cambiado nada»
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > esteticamente no ha cambiado nada no?
+- **Qué hizo:** Comprobó el servidor. En el puerto 5173 está el Vite de `M5/` (arrancado a las 18:24) y sirve la versión nueva: el `index.html` con el mantel y Fraunces, y el CSS con `.mantel`, `.cartel-marco`, `.texto-madera`, `.size-21`, `.rounded-t-pestana` y `.border-dashed`. Concluyó que el fallo está en la pestaña del navegador (página sin recargar o en caché) y pidió recargar a fondo con Ctrl+F5 y, si sigue igual, una captura.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 25. Si la migración cambia el aspecto
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > digo con la migracion
+- **Qué hizo:** Aclaró que «migrar» aquí no es solo pasar el mismo CSS a clases de Tailwind: a la vez se aplica el diseño nuevo. Detalló el antes (M4) y el después de cada componente migrado y lo que todavía conserva el aspecto de la M4.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 26. Paso 5 terminado: modal, My recipes y fuera App.css
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vale, sigue con el modal y my recipes
+- **Qué hizo:**
+  - **Reutilización con componentes** (el `CLAUDE.md` pide componentes, no `@apply`):
+    - `Boton.jsx`, con variantes `principal`, `secundario` y `enlace`. La principal se ve hueca cuando el botón tiene `aria-expanded="true"`, con la variante `aria-expanded:`.
+    - `Estado.jsx`, para los mensajes de carga, lista vacía y error; sustituye a `.estado`.
+    - `src/estilos.js`, con los grupos de clases que se repetían: `FOCO`, `CAMPO` y `TEXTO_SUAVE`.
+  - `DetalleReceta.jsx`: el modal es `fixed` (un superpuesto de verdad), centrado con Grid y con margen alrededor en móvil. El botón de cerrar es de 44px y va en una fila `sticky`, así sigue a la vista al bajar; la M4 lo cuadraba con márgenes negativos. Foto 16:9, título en Fraunces, categoría como etiqueta, ingredientes en Grid (1 columna, 2 desde `sm`) con filas flex y línea discontinua.
+  - `ListaMisRecetas.jsx`: tarjetas como fichas de recetario (igual que las de resultados), con la fecha abajo gracias a `flex-1` y `mt-auto`. Dieta como etiqueta en salvia, alérgenos como chips, `<details>` con foco visible. Cabecera en flex, con `ml-auto` para llevar el botón a la derecha.
+  - `MisRecetas.jsx`: el botón «+ Add recipe» es un `Boton`. El `ref` sigue funcionando, porque en React 19 `ref` es una prop.
+  - `FormularioReceta.jsx`: solo cambió clases y marcado; la lógica de RHF, Zod y TanStack sigue igual. Grid de 1 columna y de 2 desde `md`, con los campos largos a lo ancho. Inputs de 44px con borde rojo más grueso si hay error (`aria-invalid:`), y el error con ⚠ en el propio JSX en vez de en el CSS. Opciones de 44px de alto, casillas en Grid de 1, 2 o 3 columnas, `sr-only` en vez de `.solo-lector`, aviso de éxito en salvia y de error en rojo. Se conserva toda la accesibilidad de la M4.
+  - `App.jsx`: los mensajes de carga y error pasan a `Estado`, y «Try again» a `Boton`.
+  - Comprobó que ningún componente usaba ya clases de `App.css` y **borró `App.css`** (`git rm`, así que el borrado queda ya preparado para el commit). También quitó de `index.css` las variables puente de la M4 y la regla `button { cursor: pointer }`. El `color-scheme` pasa a `scheme-light dark:scheme-dark` en `<html>`.
+  - Lint y build pasan; todas las clases nuevas se generan. No pudo verlo en el navegador.
+- **Archivos tocados:** `src/components/Boton.jsx` (nuevo), `src/components/Estado.jsx` (nuevo), `src/estilos.js` (nuevo), `src/components/DetalleReceta.jsx`, `src/components/MisRecetas.jsx`, `src/components/ListaMisRecetas.jsx`, `src/components/FormularioReceta.jsx`, `src/App.jsx`, `src/index.css`, `index.html`, `src/App.css` (borrado), `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 27. ¿El formulario tenía que quedar así?
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > el formulario se ve asi, no tenia que queadar asi no?
+
+  (con capturas del formulario «Share your recipe» y de una tarjeta de «My recipes»)
+- **Qué hizo:** Confirmó que las dos capturas coinciden con lo que había hecho: el formulario en dos columnas con campos de 44px y grupos con borde, y la tarjeta como ficha discontinua. Señaló un fallo que se ve en la captura: el contorno de foco (tomate) del primer campo, que recibe el foco al abrir el formulario, se confunde con el borde rojo de error. Reconoció que el formulario es la parte con menos personalidad del diseño y propuso dos mejoras: cambiar el color del foco y convertir el formulario en una ficha de receta en blanco sobre papel rayado de cuaderno.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Pendiente de que elija.
+
+---
+
+## 28. Formulario como ficha de receta en papel rayado
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > me mola lo del cuaderno
+- **Qué hizo:** Convirtió el formulario «Share your recipe» en una ficha de receta en blanco: borde discontinuo de 2px como las tarjetas y fondo de papel rayado de cuaderno. Añadió dos utilidades nuevas, `papel-rayado` y `papel-rayado-noche`, hechas con degradados igual que el mantel: renglones finos cada 28px (salvia muy suave de día, crema muy tenue de noche) y la línea roja del margen a la izquierda. El alto del renglón y la posición del margen son tokens nuevos de `@theme` (`--spacing-renglon`, `--spacing-margen`). El contenido empieza a la derecha del margen (`pl-12`). El título lleva un subrayado tomate de 2px. Los campos siguen con borde completo y fondo propio, para que el texto no quede encima de las rayas. No tocó el color del foco, porque no se lo pedí. Lint y build pasan.
+- **Archivos tocados:** `src/index.css`, `src/components/FormularioReceta.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Elegí la propuesta del cuaderno.
+
+---
+
+## 29. Borde negro y esquinas redondeadas en el formulario
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > el cuaderno esta bien, pero quiero que el borde sea negro y los bordes del formulario(solo eso, no de lo de dentro), sea mas redondo como un cuaderno de verdad
+- **Qué hizo:** Solo en el contorno del formulario: cambió el borde discontinuo por un borde negro continuo de 2px y las esquinas de 6px por 16px, con un token nuevo, `--radius-cuaderno: 1rem`, y la clase `rounded-cuaderno`. Los campos de dentro no cambian. En oscuro el borde es `crema-suave`, porque un borde negro sobre fondo café no se vería; lo explicó para que yo decida. Lint y build pasan.
+- **Archivos tocados:** `src/index.css`, `src/components/FormularioReceta.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Le pedí borde negro y esquinas más redondeadas, solo en el contorno.
+
+---
+
+## 30. Borde del formulario más suave
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > usa un color mas suave, un intermedio con el de las lineas
+- **Qué hizo:** Calculó con un script el color con el que se ven los renglones sobre la ficha y el punto medio entre ese color y el negro: `#676C69`, un gris verdoso. En oscuro hizo lo mismo entre el crema suave y sus renglones: `#807468`. Comprobó que los dos siguen distinguiéndose del fondo (5.0:1 y 4.0:1, el mínimo para un contorno es 3:1). Los puso como tokens nuevos (`--color-borde-cuaderno`, `--color-borde-cuaderno-noche`) y los aplicó solo al contorno del formulario. Lint y build pasan.
+- **Archivos tocados:** `src/index.css`, `src/components/FormularioReceta.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Le pedí un borde más suave que el negro, intermedio con el color de las líneas.
+
+---
+
+## 31. Dos variantes de los grupos del formulario en el muestrario
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > en tu web dame dos ejemplos, uno que deje el formuladrio en la parte de dificultad, dieta y alergenos  sin borde negro y otra version en la que se deje el borde, pero quite el fondo de rayas
+- **Qué hizo:** Añadió al muestrario (Artifact) una sección «Formulario: dos variantes», con el formulario en tema claro y oscuro. **A**: los grupos Difficulty, Diet y Allergens sin recuadro, con las opciones directamente sobre los renglones. **B**: los grupos con su recuadro, pero con el fondo liso del color de la ficha, de modo que las rayas solo se ven fuera de ellos. No tocó la app.
+- **Archivos tocados:** `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Pendiente de que elija una variante.
+
+---
+
+## 32. Aplicar la variante B a los grupos del formulario
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > quiero la B
+- **Qué hizo:** Añadió `bg-ficha dark:bg-cafe-ficha` a los grupos del formulario (Difficulty, Diet, Allergens): mantienen su recuadro y por dentro tienen fondo liso, así que las rayas del cuaderno solo se ven fuera de ellos. Lo apuntó en la dirección visual del `CLAUDE.md`. Lint y build pasan.
+- **Archivos tocados:** `src/components/FormularioReceta.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Elegí la variante B (grupos con borde y sin rayas) frente a la A (sin borde).
+
+---
