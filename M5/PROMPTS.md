@@ -391,3 +391,13 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Elegí la variante B (grupos con borde y sin rayas) frente a la A (sin borde).
 
 ---
+
+## 33. Foco más oscuro para que no parezca un error
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > el foco ponlo un poco mas negro  que como es sin foco y deja el grosor como esta para que se vea y no se confunca con el rojo del error
+- **Qué hizo:** Cambió el color del contorno de foco en toda la app: la constante `FOCO` de `src/estilos.js` y los componentes migrados antes de crearla (BotonTema, Buscador, Pestanas, FiltroCategoria, TarjetaReceta; 9 sitios en total). En claro pasa de tomate a `tinta-suave` (`#6B5B50`), algo más oscuro que el borde normal de los campos (`#8C7B6B`). En oscuro, de tomate claro a `crema-suave` (`#C2B3A2`), algo más claro que su borde normal, porque sobre fondo oscuro destaca lo claro. El grosor se queda en 3px. Comprobó el contraste contra el fondo (6.0:1 y 7.8:1; el mínimo es 3:1). Así el rojo queda solo para los errores. Lint y build pasan.
+- **Archivos tocados:** `src/estilos.js`, `src/components/BotonTema.jsx`, `src/components/Buscador.jsx`, `src/components/Pestanas.jsx`, `src/components/FiltroCategoria.jsx`, `src/components/TarjetaReceta.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Le pedí el foco más oscuro que el borde sin foco, con el mismo grosor. **Candidato para la autopsia:** el foco tomate que propuso la IA se confundía con el rojo de error.
+
+---

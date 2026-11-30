@@ -5,7 +5,7 @@ export function TarjetaReceta({ receta, esFavorita, onAbrir, onAlternarFavorita 
     <article className="relative rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 shadow-ficha hover:shadow-ficha-alzada motion-safe:transition motion-safe:hover:-translate-y-1 dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:shadow-ficha-noche">
       <button
         type="button"
-        className="block w-full cursor-pointer rounded-xs text-left focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-tomate dark:focus-visible:outline-tomate-claro"
+        className="block w-full cursor-pointer rounded-xs text-left focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-tinta-suave dark:focus-visible:outline-crema-suave"
         onClick={() => onAbrir(receta.id)}
       >
         <img src={receta.imagen} alt={receta.nombre} loading="lazy" className="aspect-4/3 w-full rounded-xs object-cover" />
@@ -24,7 +24,7 @@ export function TarjetaReceta({ receta, esFavorita, onAbrir, onAlternarFavorita 
           No depende solo del color: cambia de ☆ a ★ y lleva aria-pressed. */}
       <button
         type="button"
-        className={`absolute top-5 right-5 grid size-11 cursor-pointer place-items-center rounded-full border text-xl leading-none shadow-ficha focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:focus-visible:outline-tomate-claro ${
+        className={`absolute top-5 right-5 grid size-11 cursor-pointer place-items-center rounded-full border text-xl leading-none shadow-ficha focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave dark:focus-visible:outline-crema-suave ${
           esFavorita
             ? 'border-tomate bg-tomate text-white dark:border-tomate-claro dark:bg-tomate-claro dark:text-cafe'
             : 'border-borde-fuerte bg-ficha text-tomate hover:bg-papel dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:text-tomate-claro dark:hover:bg-cafe-campo'

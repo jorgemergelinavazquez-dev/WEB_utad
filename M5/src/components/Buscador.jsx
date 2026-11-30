@@ -22,11 +22,11 @@ export function Buscador({ onBuscar, onSorpresa }) {
           onChange={(evento) => setTexto(evento.target.value)}
           placeholder="e.g. chicken, pasta, cake…"
           aria-label="Dish name"
-          className="h-11 min-w-0 flex-1 rounded-campo border border-borde-fuerte bg-campo px-3 text-base text-tinta placeholder:text-tinta-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:border-borde-noche-fuerte dark:bg-cafe-campo dark:text-crema dark:placeholder:text-crema-suave dark:focus-visible:outline-tomate-claro"
+          className="h-11 min-w-0 flex-1 rounded-campo border border-borde-fuerte bg-campo px-3 text-base text-tinta placeholder:text-tinta-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave dark:border-borde-noche-fuerte dark:bg-cafe-campo dark:text-crema dark:placeholder:text-crema-suave dark:focus-visible:outline-crema-suave"
         />
         <button
           type="submit"
-          className="h-11 shrink-0 cursor-pointer rounded-campo bg-tomate px-5 font-bold text-white hover:bg-tomate-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:bg-tomate-claro dark:text-cafe dark:hover:bg-tomate-claro-hover dark:focus-visible:outline-tomate-claro"
+          className="h-11 shrink-0 cursor-pointer rounded-campo bg-tomate px-5 font-bold text-white hover:bg-tomate-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave dark:bg-tomate-claro dark:text-cafe dark:hover:bg-tomate-claro-hover dark:focus-visible:outline-crema-suave"
         >
           Search
         </button>
@@ -37,7 +37,7 @@ export function Buscador({ onBuscar, onSorpresa }) {
       <button
         type="button"
         onClick={onSorpresa}
-        className="grid size-21 shrink-0 -rotate-8 cursor-pointer place-items-center content-center rounded-full border-2 border-dashed border-tomate bg-ficha font-display text-sm leading-tight font-semibold text-tomate shadow-ficha hover:bg-tomate hover:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate motion-safe:transition-transform motion-safe:hover:rotate-0 motion-safe:hover:scale-105 dark:border-tomate-claro dark:bg-cafe-ficha dark:text-tomate-claro dark:hover:bg-tomate-claro dark:hover:text-cafe dark:focus-visible:outline-tomate-claro"
+        className="grid size-21 shrink-0 -rotate-8 cursor-pointer place-items-center content-center rounded-full border-2 border-dashed border-tomate bg-ficha font-display text-sm leading-tight font-semibold text-tomate shadow-ficha hover:bg-tomate hover:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave motion-safe:transition-transform motion-safe:hover:rotate-0 motion-safe:hover:scale-105 dark:border-tomate-claro dark:bg-cafe-ficha dark:text-tomate-claro dark:hover:bg-tomate-claro dark:hover:text-cafe dark:focus-visible:outline-crema-suave"
       >
         <span aria-hidden="true">🎲</span>
         Surprise me

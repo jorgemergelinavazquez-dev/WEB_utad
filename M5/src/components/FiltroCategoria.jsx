@@ -6,7 +6,7 @@ export function FiltroCategoria({ categorias, valor, onCambiar }) {
       <select
         value={valor}
         onChange={(evento) => onCambiar(evento.target.value)}
-        className="h-11 cursor-pointer rounded-campo border border-borde-fuerte bg-campo px-3 text-tinta focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:border-borde-noche-fuerte dark:bg-cafe-campo dark:text-crema dark:focus-visible:outline-tomate-claro"
+        className="h-11 cursor-pointer rounded-campo border border-borde-fuerte bg-campo px-3 text-tinta focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave dark:border-borde-noche-fuerte dark:bg-cafe-campo dark:text-crema dark:focus-visible:outline-crema-suave"
       >
         <option value="todas">All</option>
         {categorias.map((categoria) => (

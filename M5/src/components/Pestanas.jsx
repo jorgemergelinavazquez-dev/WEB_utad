@@ -6,7 +6,7 @@ const PESTANAS = [
 
 // Clases comunes a todas las pestañas: separadores de cuaderno (solo redondeadas arriba).
 const BASE =
-  'min-h-11 cursor-pointer rounded-t-pestana border border-b-0 px-2 py-2 text-sm leading-tight focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate sm:px-4 sm:text-base dark:focus-visible:outline-tomate-claro';
+  'min-h-11 cursor-pointer rounded-t-pestana border border-b-0 px-2 py-2 text-sm leading-tight focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave sm:px-4 sm:text-base dark:focus-visible:outline-crema-suave';
 
 // La activa no se distingue solo por el color: lleva una banda tomate arriba,
 // va en negrita, sobre fondo de ficha y con sombra (parece que sobresale).

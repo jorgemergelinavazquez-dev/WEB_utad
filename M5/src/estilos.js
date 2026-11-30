@@ -4,7 +4,7 @@
 // Foco visible en todo lo interactivo. Es outline (no ring) porque el modo de
 // alto contraste de Windows respeta los outline y borra las sombras.
 export const FOCO =
-  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:focus-visible:outline-tomate-claro';
+  'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tinta-suave dark:focus-visible:outline-crema-suave';
 
 // Inputs, selects y textareas del formulario. Con error (aria-invalid) el borde
 // se pone rojo y más grueso; además sale el mensaje con ⚠, no solo el color.
