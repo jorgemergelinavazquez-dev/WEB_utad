@@ -97,8 +97,9 @@ function App() {
         <div className="flex w-full justify-end">
           <BotonTema tema={tema} onAlternar={alternarTema} />
         </div>
-        {/* De día, cartel de madera de tienda; de noche, pizarra de emplatado */}
-        <div className="cartel-marco dark:pizarra-sombra">
+        {/* De día, cartel de madera de tienda; de noche, pizarra de emplatado.
+            Al cargar se «cuelga»: gira desde el borde de arriba (origin-top), solo con motion-safe. */}
+        <div className="origin-top cartel-marco motion-safe:animate-colgar dark:pizarra-sombra">
           <div className="cartel-panel dark:pizarra">
             {/* text-4xl en móvil para que «Recipe Box» quepa en una línea a 360px */}
             <h1 className="font-display text-4xl leading-tight font-bold tracking-tight texto-madera sm:text-5xl md:text-6xl dark:font-semibold dark:texto-tiza">

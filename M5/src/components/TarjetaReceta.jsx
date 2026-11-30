@@ -1,8 +1,14 @@
+import { retrasoEntrada } from '../estilos';
+
 // Cada receta es una ficha de recetario: borde discontinuo, casi recta,
 // la categoría como etiqueta y, al pasar el ratón, se levanta un poco.
-export function TarjetaReceta({ receta, esFavorita, onAbrir, onAlternarFavorita }) {
+// Al aparecer, entra subiendo, un poco después que la ficha anterior (posicion).
+export function TarjetaReceta({ receta, posicion = 0, esFavorita, onAbrir, onAlternarFavorita }) {
   return (
-    <article className="relative rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 shadow-ficha hover:shadow-ficha-alzada motion-safe:transition motion-safe:hover:-translate-y-1 dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:shadow-ficha-noche">
+    <article
+      className="relative rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 shadow-ficha hover:shadow-ficha-alzada motion-safe:animate-entrada motion-safe:transition motion-safe:hover:-translate-y-1 dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:shadow-ficha-noche"
+      style={retrasoEntrada(posicion)}
+    >
       <button
         type="button"
         className="block w-full cursor-pointer rounded-xs text-left focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-tinta-suave dark:focus-visible:outline-crema-suave"

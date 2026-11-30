@@ -76,6 +76,50 @@
 
   /* Tamaño de cada cuadro del mantel */
   --spacing-cuadro: 5.5rem; /* 88px: con 44px el mantel mareaba */
+
+  /* Animaciones de entrada (bonus). Cada --animate-* crea su clase animate-*;
+     se usan siempre con motion-safe: para respetar «reducir movimiento».
+     "backwards" y no "both": al acabar, la animación suelta el elemento y así
+     el hover de las fichas (que también usa translate) sigue funcionando. */
+  --animate-colgar: colgar 1s ease-out backwards;
+  --animate-entrada: entrada 0.5s ease-out backwards;
+
+  /* El cartel baja desde arriba y se balancea hasta quedarse quieto, como recién colgado */
+  @keyframes colgar {
+    0% {
+      opacity: 0;
+      translate: 0 -1.5rem;
+      rotate: -4deg;
+    }
+    45% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 3deg;
+    }
+    65% {
+      rotate: -1.5deg;
+    }
+    82% {
+      rotate: 0.75deg;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+
+  /* Cada ficha sube 1rem mientras aparece */
+  @keyframes entrada {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }
 
 /* ---- Utilidades propias (Tailwind no trae cuadros, vetas ni tiza) ---- */

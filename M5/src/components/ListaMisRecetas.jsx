@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { obtenerMisRecetas } from '../services/misRecetas';
 import { ALERGENOS, DIETAS, DIFICULTADES, etiquetaDe } from '../schemas/opciones';
-import { FOCO, TEXTO_SUAVE } from '../estilos';
+import { FOCO, TEXTO_SUAVE, retrasoEntrada } from '../estilos';
 import { Boton } from './Boton';
 import { Estado } from './Estado';
 
@@ -19,11 +19,14 @@ const fechaLegible = (iso) => {
 const RESUMEN = `cursor-pointer rounded-xs py-2.5 font-semibold ${FOCO}`;
 
 // Misma ficha de recetario que TarjetaReceta: borde discontinuo y casi recta.
-function TarjetaMiReceta({ receta }) {
+function TarjetaMiReceta({ receta, posicion }) {
   const fecha = fechaLegible(receta.creadaEn);
 
   return (
-    <article className="flex flex-col rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 text-tinta shadow-ficha dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:text-crema dark:shadow-ficha-noche">
+    <article
+      className="flex flex-col rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 text-tinta shadow-ficha motion-safe:animate-entrada dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:text-crema dark:shadow-ficha-noche"
+      style={retrasoEntrada(posicion)}
+    >
       {esUrlWeb(receta.imagen) ? (
         <img src={receta.imagen} alt={receta.nombre} loading="lazy" className="aspect-16/10 w-full rounded-xs object-cover" />
       ) : (
@@ -144,8 +147,8 @@ export function ListaMisRecetas({ accion, children }) {
 
       {misRecetas.isSuccess && total > 0 && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-          {misRecetas.data.recetas.map((receta) => (
-            <TarjetaMiReceta key={receta.id} receta={receta} />
+          {misRecetas.data.recetas.map((receta, posicion) => (
+            <TarjetaMiReceta key={receta.id} receta={receta} posicion={posicion} />
           ))}
         </div>
       )}

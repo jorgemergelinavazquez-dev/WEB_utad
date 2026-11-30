@@ -470,3 +470,38 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Ninguno. **Candidato para la autopsia:** el fallo de foco del modal venía de la M4 y no se vio hasta auditar con axe y con el teclado.
 
 ---
+
+## 40. Explicación del paso 8 (bonus de animación)
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > explicame primero el paso 8
+- **Qué hizo:** Explicó qué pide el bonus: `@keyframes` dentro de `@theme`, la animación registrada como token `--animate-*` (que genera la clase `animate-*`) y su uso con `motion-safe:`, para que quien tenga activado «reducir movimiento» no la vea. Propuso tres animaciones con el estilo de la app (el cartel que se cuelga, las fichas que entran una tras otra y el sello que se estampa) y recomendó las dos primeras. No cambió nada.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Pendiente de que elija.
+
+---
+
+## 41. Probar las animaciones B y C en el muestrario
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > en tu web haz la b y la c
+- **Qué hizo:** Añadió al muestrario (Artifact) la sección «Animaciones de entrada (bonus)». **B**: seis fichas que suben 1rem y aparecen en 0.5 s, cada una 80 ms después de la anterior (`@keyframes entrada`). **C**: el sello «Surprise me» llega grande, transparente y girado, se aplasta un poco al «golpear», rebota y se queda girado −8° (`@keyframes estampar`). Cada demo tiene un botón «Repetir» y las dos se desactivan con «reducir movimiento», como hará `motion-safe:` en la app. No tocó la app.
+- **Archivos tocados:** `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Pedí ver la B y la C (no la A, que era la recomendada junto con la B).
+
+---
+
+## 42. Paso 8: animaciones A (cartel que se cuelga) y B (fichas en cascada)
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vale, pues nos quedamos con la a y la b
+- **Qué hizo:**
+  - En `@theme` (`src/index.css`): dos `@keyframes` **dentro de `@theme`** y registrados como tokens, `--animate-colgar` y `--animate-entrada`, que generan las clases `animate-colgar` y `animate-entrada` (es lo que pide el bonus). **colgar** (1 s): el cartel baja 1.5rem mientras aparece y se balancea (3°, −1.5°, 0.75°) hasta quedarse quieto. **entrada** (0.5 s): sube 1rem mientras aparece.
+  - Usó `animation-fill-mode: backwards` y no `both`: con `both`, la animación se quedaría con el `translate` final y anularía el `hover:-translate-y-1` de las fichas.
+  - `App.jsx`: el contenedor del cartel lleva `origin-top motion-safe:animate-colgar`, de modo que gira desde el borde de arriba, como algo colgado. En oscuro, la pizarra hace el mismo movimiento.
+  - `TarjetaReceta.jsx` y `ListaMisRecetas.jsx`: las fichas llevan `motion-safe:animate-entrada` y reciben su `posicion` de la lista. El retraso va en `style` con un ayudante nuevo, `retrasoEntrada(posicion)` en `estilos.js`: 80 ms por posición con tope en 8, para que en una lista larga la última no tarde segundos. En Tailwind, `delay-*` solo vale para transiciones.
+  - Lo comprobó en Chrome sin ventana: el cartel ya se balancea a los 250 ms; las fichas tienen retrasos de 0, 80, 160… hasta 640 ms; al acabar la animación, la ficha se sigue levantando con el ratón (−4 px); y con «reducir movimiento» las dos animaciones quedan en `none`. Lint y build pasan.
+- **Archivos tocados:** `src/index.css`, `src/App.jsx`, `src/estilos.js`, `src/components/ListaRecetas.jsx`, `src/components/TarjetaReceta.jsx`, `src/components/ListaMisRecetas.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Vi la B y la C en el muestrario y al final elegí la A y la B. Descarté la C (el sello que se estampa).
+
+---
