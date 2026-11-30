@@ -263,3 +263,28 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Ninguno.
 
 ---
+
+## 23. Paso 5: pestañas, filtro, tarjetas y lista
+- **Fecha:** 2026-11-30
+- **Prompts:**
+  > vale, sigue hasta el paso 6 y el 7 lo dejamos para cuando este todo bien
+
+  (lo interrumpí mientras leía los componentes) y luego:
+
+  > Buscador: campo y botón «Search» con flex, y «Surprise me» convertido en el sello redondo girado.
+  > Pestañas y filtro: separadores de cuaderno, con la pestaña activa marcada también por algo más que el color.
+  > Tarjetas y lista: fichas de recetario en Grid, con borde discontinuo, la categoría como etiqueta, la estrella de favorita y la ficha que se levanta al pasar el ratón. haz esto primero mejor, con el 6 vamos mas tarde
+- **Qué hizo:** El buscador ya estaba hecho (entrada 22).
+  - `Pestanas.jsx`: separadores de cuaderno (solo redondeados arriba, `rounded-t-pestana`), sobre una línea de 2px. En móvil van en Grid de 3 columnas iguales, porque a 360px no caben en una fila; desde `sm:` pasan a flex. La activa no se distingue solo por el color: lleva una banda tomate de 4px arriba, negrita, fondo de ficha y sombra, y mantiene `aria-pressed`.
+  - `FiltroCategoria.jsx`: select de 44px con colores en pareja y foco visible.
+  - `App.jsx`: la barra pasa a flex con `flex-wrap`; en móvil el filtro baja debajo de las pestañas.
+  - `ListaRecetas.jsx`: Grid de 1, 2, 3 y 4 columnas (base, `sm`, `md`, `xl`); el mensaje vacío, con utilidades.
+  - `TarjetaReceta.jsx`: ficha de recetario con borde discontinuo de 2px, casi recta, foto 4:3, la categoría como etiqueta redonda en salvia, el origen al lado y el nombre en Fraunces. Al pasar el ratón la ficha sube 4px (solo con `motion-safe:`) y la sombra crece. La estrella es un botón de 44px superpuesto a la foto con `absolute`, un caso real de elemento superpuesto: de ☆ con borde pasa a ★ rellena de tomate.
+  - Token nuevo `--shadow-ficha-noche`, porque en oscuro la sombra marrón no se ve.
+  - `ListaMisRecetas.jsx`: solo cambió la clase `.rejilla` por el mismo Grid, para poder borrarla.
+  - `App.css`: borró `.barra`, `.pestanas`, `.filtro`, `.rejilla`, `.tarjeta*` y `.favorita*`.
+  - Comprobó que lint y build pasan y que las clases nuevas se generan. No pudo verlo en el navegador.
+- **Archivos tocados:** `src/components/Pestanas.jsx`, `src/components/FiltroCategoria.jsx`, `src/components/ListaRecetas.jsx`, `src/components/TarjetaReceta.jsx`, `src/components/ListaMisRecetas.jsx`, `src/App.jsx`, `src/App.css`, `src/index.css`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Le cambié el alcance: primero estos componentes y el paso 6 (responsive) más tarde.
+
+---

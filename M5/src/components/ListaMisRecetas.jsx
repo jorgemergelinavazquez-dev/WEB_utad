@@ -122,7 +122,7 @@ export function ListaMisRecetas({ accion, children }) {
       )}
 
       {misRecetas.isSuccess && total > 0 && (
-        <div className="rejilla">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {misRecetas.data.recetas.map((receta) => (
             <TarjetaMiReceta key={receta.id} receta={receta} />
           ))}

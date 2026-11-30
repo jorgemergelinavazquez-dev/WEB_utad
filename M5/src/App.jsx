@@ -110,7 +110,8 @@ function App() {
         <Buscador onBuscar={buscar} onSorpresa={sorprender} />
       </header>
 
-      <div className="barra">
+      {/* Pestañas a la izquierda y filtro a la derecha; en móvil el filtro baja debajo */}
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <Pestanas vista={vista} totalFavoritas={favoritas.length} onCambiar={setVista} />
         {vista !== 'mias' && categorias.length > 1 && (
           <FiltroCategoria categorias={categorias} valor={categoriaActiva} onCambiar={setCategoria} />

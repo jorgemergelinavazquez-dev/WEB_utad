@@ -1,17 +1,34 @@
+// Cada receta es una ficha de recetario: borde discontinuo, casi recta,
+// la categoría como etiqueta y, al pasar el ratón, se levanta un poco.
 export function TarjetaReceta({ receta, esFavorita, onAbrir, onAlternarFavorita }) {
   return (
-    <article className="tarjeta">
-      <button type="button" className="tarjeta-abrir" onClick={() => onAbrir(receta.id)}>
-        <img src={receta.imagen} alt={receta.nombre} loading="lazy" />
-        <h2>{receta.nombre}</h2>
-        <p>
-          {receta.categoria}
-          {receta.origen && ` · ${receta.origen}`}
-        </p>
-      </button>
+    <article className="relative rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 shadow-ficha hover:shadow-ficha-alzada motion-safe:transition motion-safe:hover:-translate-y-1 dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:shadow-ficha-noche">
       <button
         type="button"
-        className={`favorita ${esFavorita ? 'marcada' : ''}`}
+        className="block w-full cursor-pointer rounded-xs text-left focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-tomate dark:focus-visible:outline-tomate-claro"
+        onClick={() => onAbrir(receta.id)}
+      >
+        <img src={receta.imagen} alt={receta.nombre} loading="lazy" className="aspect-4/3 w-full rounded-xs object-cover" />
+        <span className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-tinta-suave dark:text-crema-suave">
+          <span className="rounded-full border border-current px-2.5 text-xs font-bold text-salvia-oscura dark:text-salvia-clara">
+            {receta.categoria}
+          </span>
+          {receta.origen}
+        </span>
+        <h2 className="mt-1.5 font-display text-lg leading-snug font-semibold text-tinta dark:text-crema">
+          {receta.nombre}
+        </h2>
+      </button>
+
+      {/* La estrella va superpuesta a la foto (este sí es un caso real de absolute).
+          No depende solo del color: cambia de ☆ a ★ y lleva aria-pressed. */}
+      <button
+        type="button"
+        className={`absolute top-5 right-5 grid size-11 cursor-pointer place-items-center rounded-full border text-xl leading-none shadow-ficha focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:focus-visible:outline-tomate-claro ${
+          esFavorita
+            ? 'border-tomate bg-tomate text-white dark:border-tomate-claro dark:bg-tomate-claro dark:text-cafe'
+            : 'border-borde-fuerte bg-ficha text-tomate hover:bg-papel dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:text-tomate-claro dark:hover:bg-cafe-campo'
+        }`}
         onClick={() => onAlternarFavorita(receta)}
         aria-label={esFavorita ? 'Remove from favorites' : 'Add to favorites'}
         aria-pressed={esFavorita}
