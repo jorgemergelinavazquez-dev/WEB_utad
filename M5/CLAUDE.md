@@ -1,137 +1,172 @@
 # CLAUDE.md — M5 · Pixel Perfect (Tailwind CSS v4)
 
 ## Quién soy y qué es esto
-- Soy Jorge Mergelina, estudiante de 3º en U-tad. Esto es una entrega de la asignatura **Programación Web 1** (Unidad 5: Tailwind CSS), misión **M5 · Pixel Perfect** («Utility-first o nada»).
-- En esta asignatura el profesor pide programar con IA: no se espera código escrito a mano, pero sí que yo lo entienda y lo pueda defender. Cuando hagas algo que no sea obvio, explícamelo en dos o tres frases.
-- Háblame en español.
 
-## El repositorio
-- Repo `WEB_utad` (GitHub: jorgemergelinavazquez-dev/WEB_utad). Una carpeta y una rama por misión: M1, M2, M3, M4, M5 + carpeta `Ejercicios`.
-- Ruta local: `C:\001Jorge\U-tad\3º AÑO\WEB\WEB_utad\M5`
-- **Trabajo solo dentro de `M5/`, en la rama `M5`.** Las carpetas de otras misiones no se tocan nunca.
-- Uso GitHub Desktop para commits y push. Tú propones el mensaje de commit al acabar cada paso; yo lo hago.
-- `../Claude outputs/` (fuera de `M5/`) sale como sin seguimiento en git: no meterla en ningún commit.
+* Soy Jorge Mergelina, estudiante de 3º en U-tad. Esto es una entrega de la asignatura **Programación Web 1** (Unidad 5: Tailwind CSS), misión **M5 · Pixel Perfect** («Utility-first o nada»).
+* En esta asignatura el profesor pide programar con IA: no se espera código escrito a mano, pero sí que yo lo entienda y lo pueda defender. Cuando hagas algo que no sea obvio, explícamelo en dos o tres frases.
+* Háblame en español.
 
-## Qué pide la misión
-Maquetar una **landing page real** (de un producto inventado o de un proyecto mío) con **Tailwind CSS v4**: responsive de móvil a escritorio, modo oscuro y un sistema de diseño coherente con `@theme`.
+## De qué va la M5 (decidido)
+
+**Coger mi Recipe Box de la M4 y volver a maquetarla entera con Tailwind CSS v4.** La app hace lo mismo que en la M4; lo que cambia es cómo está maquetada:
+
+* Fuera el CSS propio (`src/App.css` y casi todo `src/index.css`): todo el estilo pasa a utilidades de Tailwind en `className`.
+* Sistema de diseño propio en `@theme` (colores, fuentes, radios, sombras).
+* Responsive mobile-first real, modo oscuro con `dark:` y una dirección visual con personalidad.
+* Como el enunciado habla de «landing page», la app tiene que abrir con una **portada (hero)** que presente la Recipe Box (titular, frase, buscador y «Surprise me» como llamada a la acción) antes de los resultados. No es una web aparte: es la cabecera de la propia app, rediseñada.
+* **No se pierde ninguna funcionalidad de la M4**: búsqueda, receta aleatoria, filtro por categoría, detalle en modal, favoritas, «Share your recipe» (React Hook Form + Zod), «My recipes» (json-server + TanStack Query) y tema claro/oscuro.
+
+Enunciado literal: «Maqueta una landing page real (de un producto inventado o de tu proyecto) con Tailwind CSS v4: responsive de móvil a escritorio, modo oscuro y un sistema de diseño coherente con @theme.»
 
 Objetivos:
-- Configuración CSS-first de Tailwind v4 (`@import` + `@theme`, **sin `tailwind.config.js`**).
-- Diseño mobile-first con breakpoints bien elegidos.
-- Flexbox y Grid usados donde corresponde.
-- Modo oscuro con `dark:` y tokens personalizados.
+
+* Configuración CSS-first de Tailwind v4 (`@import` + `@theme`, **sin `tailwind.config.js`**).
+* Diseño mobile-first con breakpoints bien elegidos.
+* Flexbox y Grid usados donde corresponde.
+* Modo oscuro con `dark:` y tokens personalizados.
 
 ### Rúbrica (100 pts + bonus)
-| Bloque | Qué se evalúa | Pts |
-|---|---|---|
-| Responsive | Mobile-first real: se ve bien en **360px, 768px y 1280px** | 20 |
-| Sistema de diseño | Tokens propios en `@theme`, espaciado y color consistentes | 15 |
-| Flexbox y Grid | Elección correcta de flex/grid, sin hacks de posicionamiento | 15 |
-| Modo oscuro | `dark:` aplicado con criterio, contraste correcto en ambos temas | 10 |
-| Dirección visual | La página tiene personalidad, no parece una plantilla | 10 |
-| Checks automáticos | README, declaración de IA, repo limpio, commits, tecnología, estructura | 30 |
-| **Bonus** | Animación de entrada con `@keyframes` registrada como utilidad en `@theme` | extra |
 
-## Producto de la landing
-- **Por decidir.** Antes de escribir código, pregúntame qué producto quiero y propónme 3 o 4 ideas con personalidad (por ejemplo, una landing de mi Recipe Box de M3/M4 como si fuera una app real, o un producto inventado). Cuando lo decida, apúntalo aquí con: nombre, a quién va dirigido, tono visual, paleta y tipografías.
+|Bloque|Qué se evalúa|Pts|
+|-|-|-|
+|Responsive|Mobile-first real: se ve bien en **360px, 768px y 1280px**|20|
+|Sistema de diseño|Tokens propios en `@theme`, espaciado y color consistentes|15|
+|Flexbox y Grid|Elección correcta de flex/grid, sin hacks de posicionamiento|15|
+|Modo oscuro|`dark:` aplicado con criterio, contraste correcto en ambos temas|10|
+|Dirección visual|La página tiene personalidad, no parece una plantilla|10|
+|Checks automáticos|README, declaración de IA, repo limpio, commits, tecnología, estructura|30|
+|**Bonus**|Animación de entrada con `@keyframes` registrada como utilidad en `@theme`|extra|
 
-## Stack (ya montado)
-- React 19 + Vite 8, en **JavaScript** (no TypeScript). Misma configuración que mis ejercicios de `Ejercicios/Tema5`, que ya funcionan.
-- Tailwind CSS **4.3.5** con el plugin oficial `@tailwindcss/vite` (`vite.config.js`: `plugins: [react(), tailwindcss()]`).
-- Linter: **oxlint** (`npm run lint`), configurado en `.oxlintrc.json`. Ya no es ESLint como en la M4.
-- `src/index.css`: `@import "tailwindcss";` + `@custom-variant dark (&:where(.dark, .dark *));` + un bloque `@theme` vacío que se rellena en el paso 3.
-- `index.html` lleva un script pequeño que pone la clase `dark` en `<html>` antes de pintar (evita el parpadeo). Lee `localStorage.getItem('tema')` con valores `'oscuro'` / `'claro'`; si no hay nada guardado, usa el tema del sistema. **El botón de tema debe usar esa misma clave y esos valores.**
-- `src/App.jsx` es una pantalla provisional para comprobar que Tailwind funciona; se sustituye por la landing.
-- Opcionales del tema: `clsx` + `tailwind-merge` (helper `cn()`), `prettier` + `prettier-plugin-tailwindcss`.
-- Textos de la landing: en el idioma que encaje con el producto (decídelo conmigo). Código, comentarios y README en español.
+## El repositorio
+
+* Repo `WEB\\\_utad` (GitHub: jorgemergelinavazquez-dev/WEB\_utad). Una carpeta y una rama por misión: M1, M2, M3, M4, M5 + carpeta `Ejercicios`.
+* Ruta local: `C:\\\\001Jorge\\\\U-tad\\\\3º AÑO\\\\WEB\\\\WEB\\\_utad\\\\M5`
+* **Trabajo solo dentro de `M5/`, en la rama `M5`** (creada a partir de `M4`). La carpeta `M4/` se usa solo para **leer y copiar**; no se toca nunca, igual que las demás.
+* Uso GitHub Desktop para commits y push. Tú propones el mensaje de commit al acabar cada paso; yo lo hago.
+* En la raíz del repo hay un `.gitignore` que filtra `node\\\_modules/`, `dist/`, `.next/`, `next-env.d.ts`, `.env\\\*` (menos `.env.example`), `.claude/` y `Claude outputs/`. No lo quites: sin él GitHub Desktop enseña más de 170.000 archivos de los ejercicios.
+
+## Punto de partida
+
+* Ahora mismo `M5/` tiene un **proyecto base vacío** de Tailwind que se creó antes de decidir la misión: `package.json` y `package-lock.json` (Vite 8 + React 19 + Tailwind 4.3.5 + oxlint), `.oxlintrc.json`, `vite.config.js` con `tailwindcss()`, `index.html`, `src/` con una pantalla de prueba, `README.md` en borrador y `PROMPTS.md`.
+* El paso 1 del plan sustituye ese proyecto base por una copia de la M4 y le añade Tailwind. **Se conservan de la base actual:** este `CLAUDE.md`, `PROMPTS.md`, `README.md` (borrador de la M5) y `public/favicon.svg` si la M4 no trae otro.
+* Linter: se queda el **ESLint de la M4** (`eslint.config.js`). Se borran `oxlint` y `.oxlintrc.json`. Ojo: el lint de la M4 exige `cause` al relanzar un error capturado (regla `preserve-caught-error`).
+
+## La app (heredada de la M4)
+
+* Recipe Box: buscador de recetas con la API de TheMealDB (solo lectura), en React 19 + Vite, en JavaScript (no TypeScript).
+* La interfaz está en inglés a propósito (TheMealDB solo tiene recetas en inglés). Código, comentarios y README en español.
+* Archivos: `src/App.jsx`, `src/main.jsx` (con `QueryClientProvider`), `src/components/` (`BotonTema`, `Buscador`, `DetalleReceta`, `FiltroCategoria`, `FormularioReceta`, `ListaMisRecetas`, `ListaRecetas`, `MisRecetas`, `Pestanas`, `TarjetaReceta`), `src/hooks/useLocalStorage.js`, `src/schemas/` (`receta.js`, `opciones.js`), `src/services/` (`http.js`, `mealdb.js`, `misRecetas.js`), `db.json`, `.env.example`.
+* Arranque: `npm run api` (json-server, puerto 3001) + `npm run dev`. `.env` se crea copiando `.env.example` (no se sube).
+* Tema en la M4: `useLocalStorage('recetario:tema', …)` guarda `"oscuro"`/`"claro"` **en JSON** (con comillas) y `App.jsx` lo pone como `data-tema` en `<html>`.
+
+## Stack de la M5
+
+* Lo de la M4 + Tailwind CSS **4.3.5** con `@tailwindcss/vite` (`npm install tailwindcss @tailwindcss/vite`; en `vite.config.js`: `plugins: \\\[react(), tailwindcss()]`).
+* `src/index.css` empieza con `@import "tailwindcss";`. Ahí van también `@custom-variant dark` y `@theme`. Nada más de CSS propio salvo lo imprescindible (p. ej. `@font-face`, `@keyframes`).
+* **Modo oscuro aprovechando lo que ya hay:** `@custom-variant dark (\\\&:where(\\\[data-tema=oscuro], \\\[data-tema=oscuro] \\\*));`. Así `BotonTema`, `useLocalStorage` y el `data-tema` de la M4 siguen sirviendo tal cual.
+* **Sin parpadeo:** script pequeño en `index.html` que, antes de pintar, lea `localStorage.getItem('recetario:tema')`, haga `JSON.parse` y ponga `document.documentElement.dataset.tema`; si no hay nada guardado, que use `prefers-color-scheme`. (El script que hay ahora en la base usa otra clave y otros valores: hay que adaptarlo.)
+* Opcionales del tema: `clsx` + `tailwind-merge` (helper `cn()`) para clases que dependen de props/estado (pestaña activa, favorita, errores del formulario); `prettier` + `prettier-plugin-tailwindcss`.
 
 ## Tailwind v4: reglas que hay que cumplir (mucho material de internet es de la v3)
-- **Nunca** crear `tailwind.config.js`, ni `postcss.config.js`, ni usar `@tailwind base; @tailwind components; @tailwind utilities;`. Todo es `@import "tailwindcss";` + `@theme`.
-- Nombres que cambiaron de la v3 a la v4 (usar los de la v4):
-  - `shadow-sm` (v3) → `shadow-xs`; `shadow` (v3) → `shadow-sm`. Igual con `rounded` (`rounded-sm` v3 → `rounded-xs`; `rounded` v3 → `rounded-sm`) y con `blur`.
-  - `ring` (v3, 3px) → `ring-3`; el `ring` de la v4 es de 1px.
-  - `outline-none` (v3) → `outline-hidden`.
-  - Degradados: `bg-linear-to-r` (no `bg-gradient-to-r`).
-  - Los botones ya no traen `cursor: pointer`: añadir `cursor-pointer`.
-  - `container` ya no admite `center`/`padding` por configuración; si hace falta, `@utility container`.
-- La escala de espaciado sale de `--spacing` (0.25rem por defecto); `p-72` existe sin configurar nada. Para valores especiales, tokens con nombre (`--spacing-gutter` → `p-gutter`, `gap-gutter`).
-- Breakpoints propios **en `rem`** (`--breakpoint-3xl: 120rem`), nunca en px, o Tailwind los ordena mal en el CSS.
-- `--font-*` solo nombra la fuente: hay que cargarla de verdad (`<link>` de Google Fonts, `@font-face` o `@fontsource`), si no cae en silencio a la siguiente.
-- Valores arbitrarios `[...]` solo como excepción. Si un valor se repite, se convierte en token de `@theme`.
-- `@apply` con moderación; en React se reutiliza con **componentes**. Para utilidades propias, `@utility`.
-- Si uso `tailwind-merge` con radios o sombras propios (`rounded-card`, `shadow-panel`), registrarlos con `extendTailwindMerge`.
-- Si añado Prettier: `.prettierrc` con `"plugins": ["prettier-plugin-tailwindcss"]` y `"tailwindStylesheet": "./src/index.css"`.
+
+* **Nunca** crear `tailwind.config.js`, ni `postcss.config.js`, ni usar `@tailwind base; @tailwind components; @tailwind utilities;`. Todo es `@import "tailwindcss";` + `@theme`.
+* Nombres que cambiaron de la v3 a la v4 (usar los de la v4):
+
+  * `shadow-sm` (v3) → `shadow-xs`; `shadow` (v3) → `shadow-sm`. Igual con `rounded` (`rounded-sm` v3 → `rounded-xs`; `rounded` v3 → `rounded-sm`) y con `blur`.
+  * `ring` (v3, 3px) → `ring-3`; el `ring` de la v4 es de 1px.
+  * `outline-none` (v3) → `outline-hidden`.
+  * Degradados: `bg-linear-to-r` (no `bg-gradient-to-r`).
+  * Los botones ya no traen `cursor: pointer`: añadir `cursor-pointer`.
+  * `container` ya no admite `center`/`padding` por configuración; si hace falta, `@utility container`.
+* La escala de espaciado sale de `--spacing` (0.25rem por defecto). Para valores especiales, tokens con nombre (`--spacing-gutter` → `p-gutter`).
+* Breakpoints propios **en `rem`** (`--breakpoint-3xl: 120rem`), nunca en px.
+* `--font-\\\*` solo nombra la fuente: hay que cargarla de verdad (`<link>` de Google Fonts, `@font-face` o `@fontsource`).
+* Valores arbitrarios `\\\[...]` solo como excepción. Si un valor se repite, se convierte en token de `@theme`.
+* `@apply` con moderación; en React se reutiliza con **componentes**. Para utilidades propias, `@utility`.
+* Si uso `tailwind-merge` con radios o sombras propios (`rounded-card`, `shadow-panel`), registrarlos con `extendTailwindMerge`.
 
 ## Cómo quiere el tema que se haga (sigue esto)
 
-**Sistema de diseño (`@theme` en `src/index.css`)**
-- Tokens propios de color (marca, acento, fondo/superficie, texto), tipografías (`--font-display`, `--font-body`), radios, sombras y, si encaja, espaciado con nombre.
-- Usar los tokens en toda la página; nada de colores sueltos de la paleta por defecto mezclados sin criterio.
-- Documentar en el README qué tonos valen para texto (contraste comprobado).
+**Sistema de diseño (`@theme`)**
+
+* Partir de los colores y fuentes que ya usa `App.css` de la M4 (variables de color de cada tema) y convertirlos en tokens: marca, acento, fondo/superficie, texto, borde; `--font-display` y `--font-body`; radios y sombras.
+* Usar los tokens en toda la app; nada de colores sueltos de la paleta por defecto mezclados sin criterio.
+* Documentar en el README qué tonos valen para texto (contraste comprobado en los dos temas).
 
 **Responsive (mobile-first)**
-- Primero móvil (clases sin prefijo) y luego `sm:`, `md:`, `lg:`, `xl:` hacia arriba. Recordar que `md:` es «desde 768px hacia arriba», no «solo en tablet».
-- Comprobar siempre en **360px, 768px y 1280px** (las tres medidas de la rúbrica). Nada de scroll horizontal en 360px.
-- Navbar: logo a la izquierda, enlaces a la derecha; en móvil menú plegable accesible (botón con `aria-expanded` y `aria-controls`).
+
+* Primero móvil (sin prefijo) y luego `sm:`, `md:`, `lg:`, `xl:`. `md:` es «desde 768px hacia arriba», no «solo en tablet».
+* Comprobar siempre en **360px, 768px y 1280px**. Nada de scroll horizontal en 360px.
+* Rejilla de recetas: 1 columna en móvil y más columnas al crecer. Modal de detalle que quepa en móvil. Formulario en una columna en móvil y en dos desde `md:` donde tenga sentido.
 
 **Flexbox y Grid**
-- Flex para alinear en una dimensión (navbar, botones, filas de iconos); Grid para rejillas en dos dimensiones (características, precios, galería, testimonios).
-- Sin hacks: nada de `absolute` para maquetar, márgenes negativos para cuadrar, ni anchos en px fijos.
+
+* Flex para una dimensión (cabecera, buscador + botones, pestañas, filas de ingredientes). Grid para dos dimensiones (rejilla de tarjetas, campos del formulario, «My recipes»).
+* Sin hacks: nada de `absolute` para maquetar (salvo el modal y elementos superpuestos de verdad), márgenes negativos ni anchos fijos en px.
 
 **Modo oscuro**
-- Botón para alternar tema → `@custom-variant dark (&:where(.dark, .dark *));` y clase `dark` en `<html>`.
-- Primera visita: tema del sistema (`prefers-color-scheme`); la elección del usuario se guarda en `localStorage`. Evitar el parpadeo al cargar (script pequeño en `index.html` que pone la clase antes de pintar).
-- Cada utilidad de color con su pareja `dark:`. Pensar los dos temas desde el principio.
+
+* Cada utilidad de color con su pareja `dark:`. Pensar los dos temas desde el principio.
 
 **Accesibilidad visual (sección 12 del tema)**
-- Contraste WCAG AA: 4.5:1 texto normal, 3:1 texto grande y componentes. Sobre blanco, texto en tono 600 o más oscuro. **Comprobarlo en claro y en oscuro.**
-- No comunicar solo con color (enlaces en párrafo con `underline`, estados con icono o texto).
-- Foco visible: `focus-visible:ring-2` + color con contraste en todo lo interactivo. Nunca `outline-hidden` sin poner otro indicador.
-- Objetivos táctiles de unos 44×44px (`size-11`) y `gap-2` mínimo entre botones contiguos.
-- Animaciones con `motion-safe:` (o `motion-reduce:` para apagarlas).
-- Botones de icono con `aria-label` o `<span class="sr-only">`. `alt` en imágenes (`alt=""` si son decorativas). HTML semántico: `header`, `nav`, `main`, `section` con encabezados, `footer`; botones de verdad, no `div`.
-- Toda la página usable solo con teclado.
+
+* Contraste WCAG AA: 4.5:1 texto normal, 3:1 texto grande y componentes. **En claro y en oscuro.**
+* No comunicar solo con color (pestaña activa, favorita, errores del formulario: también con icono o texto).
+* Foco visible: `focus-visible:ring-2` con color que contraste en todo lo interactivo. Nunca `outline-hidden` sin poner otro indicador.
+* Objetivos táctiles de unos 44×44px (`size-11`) y `gap-2` mínimo entre botones.
+* Animaciones con `motion-safe:` (o `motion-reduce:` para apagarlas).
+* Botones de icono (☆, cerrar modal, tema) con `aria-label` o `sr-only`. Mantener toda la accesibilidad del formulario de la M4 (`label`, `aria-invalid`, `aria-describedby`, `role="alert"`/`"status"`, foco al primer error).
 
 **Bonus**
-- Definir `@keyframes` dentro de `@theme` y registrar la animación como token `--animate-*` (por ejemplo `--animate-entrada: entrada 0.6s ease-out both;`), usarla como `motion-safe:animate-entrada` en el hero u otras secciones.
+
+* `@keyframes` dentro de `@theme` y registrar la animación como token `--animate-\\\*` (p. ej. `--animate-entrada: entrada 0.6s ease-out both;`), usada como `motion-safe:animate-entrada` en el hero y/o en las tarjetas.
 
 **Dirección visual**
-- Que no parezca una plantilla: tipografías con carácter, paleta propia, alguna decisión de diseño reconocible (formas, ilustración, composición). Si dudas, propónme dos direcciones antes de construir.
+
+* Que no parezca una plantilla: tipografías con carácter, paleta propia pensada para comida/cocina, alguna decisión reconocible (formas, composición del hero). Antes de construir, propónme dos direcciones visuales y elijo yo.
 
 ## Plan de trabajo y progreso (ir actualizando)
-1. ⬜ **Decidir producto y dirección visual** (ver «Producto de la landing»).
-2. ✅ **Proyecto base** (hecho desde el chat de Claude, ver entrada 0 de `PROMPTS.md`): Vite + React + Tailwind 4.3.5, sin `tailwind.config.js`, `@custom-variant dark`, script anti-parpadeo, `README.md` en borrador, `.gitignore`. Falta comprobarlo: `npm install`, `npm run dev`, `npm run lint` y `npm run build`.
-3. ⬜ **Sistema de diseño**: rellenar `@theme` con tokens y cargar las fuentes.
-4. ⬜ **Estructura y componentes**: Navbar, Hero, secciones (características, cómo funciona, precios/testimonios, CTA), Footer. Componentes reutilizables (`Boton`, `Tarjeta`, `Seccion`…).
-5. ⬜ **Responsive** revisado en 360 / 768 / 1280.
-6. ⬜ **Modo oscuro** con botón, guardado en `localStorage` y sin parpadeo.
-7. ⬜ **Auditoría de accesibilidad**: contraste en ambos temas, foco con Tab, `motion-safe:`, botones de icono.
+
+1. ✅ **Copiar la M4 en M5** (hecho el 2026-11-30, entrada 3 de `PROMPTS.md`: `npm run lint` y `npm run build` pasan; falta probar a mano `npm run api` + `npm run dev`): sustituir el proyecto base por todo lo de `M4/` (sin `node\\\_modules`, `dist`, `.env`, `.claude`, `CLAUDE.md`, `PROMPTS.md` ni `README.md`), conservando lo indicado en «Punto de partida». `package.json` con `"name": "m5"`; quitar oxlint. `npm install`, crear `.env` desde `.env.example`, comprobar que `npm run api` + `npm run dev`, `npm run lint` y `npm run build` funcionan igual que en la M4.
+2. ⬜ **Instalar Tailwind** (`tailwindcss` y `@tailwindcss/vite` 4.x), registrar el plugin, `@import "tailwindcss";`, `@custom-variant dark` con `data-tema` y script anti-parpadeo adaptado. Comprobar que no hay `tailwind.config.js`.
+3. ⬜ **Dirección visual**: proponerme dos opciones y elegir.
+4. ⬜ **Sistema de diseño**: `@theme` con tokens y fuentes cargadas.
+5. ⬜ **Migrar componentes a Tailwind** uno a uno (hero/cabecera, buscador, pestañas, filtro, tarjetas, lista, detalle, formulario, «My recipes», botón de tema). Al acabar, borrar `App.css` y dejar `index.css` solo con Tailwind.
+6. ⬜ **Responsive** revisado en 360 / 768 / 1280.
+7. ⬜ **Auditoría de accesibilidad y contraste** en los dos temas, foco con Tab, `motion-safe:`.
 8. ⬜ **Bonus**: animación de entrada con `@keyframes` en `@theme`.
-9. ⬜ **Cierre**: README, `npm run lint` y `npm run build` sin errores, repo limpio.
+9. ⬜ **Cierre**: README de la M5, `npm run lint` y `npm run build` sin errores, revisar `db.json` antes de commitear, repo limpio.
 
 ## Notas de trabajo
-- Los comandos de terminal me piden permiso; leer archivos no. Para leer usa tu herramienta de lectura, no la terminal, y agrupa los comandos para pedir permiso las menos veces posibles.
-- **Nunca** usar `npm audit fix --force`.
-- Después de cada paso: `npm run lint` y `npm run build`, y propónme un mensaje de commit pequeño y con sentido.
-- Si yo edito este archivo con otra herramienta, comprueba que no se han perdido las secciones de progreso (en la M4 pasó).
+
+* Los comandos de terminal me piden permiso; leer archivos no. Para leer usa tu herramienta de lectura, no la terminal, y agrupa los comandos para pedir permiso las menos veces posibles.
+* **Nunca** usar `npm audit fix --force`.
+* Después de cada paso: `npm run lint` y `npm run build`, y propónme un mensaje de commit pequeño y con sentido.
+* Mientras migras, no cambies la lógica (hooks, servicios, esquemas Zod) salvo que haga falta para el estilo, y si lo haces avísame.
+* Si yo edito este archivo con otra herramienta, comprueba que no se han perdido las secciones de progreso (en la M4 pasó).
 
 ## Registro de prompts (obligatorio)
-- Después de cada petición mía, añade una entrada al final de `M5/PROMPTS.md` con:
-  - **Fecha**
-  - **Prompt:** mi prompt literal (copiado tal cual, con erratas)
-  - **Qué hizo:** lo que hiciste tú
-  - **Archivos tocados**
-  - **Cambios / rechazos:** si cambié o rechacé algo, incluidos los permisos de herramientas rechazados
-- Numerar las entradas (`## 1. Título corto`) y separarlas con `---`, como en la M4.
-- `PROMPTS.md` ya existe con la entrada 0 (la preparación hecha en el chat de Claude). Tu primera entrada es la 1.
+
+* Después de cada petición mía, añade una entrada al final de `M5/PROMPTS.md` con:
+
+  * **Fecha**
+  * **Prompt:** mi prompt literal (copiado tal cual, con erratas)
+  * **Qué hizo:** lo que hiciste tú
+  * **Archivos tocados**
+  * **Cambios / rechazos:** si cambié o rechacé algo, incluidos los permisos de herramientas rechazados
+* Numerar las entradas (`## 1. Título corto`) y separarlas con `---`, como en la M4.
+* `PROMPTS.md` ya tiene la entrada 0 (la preparación hecha en el chat de Claude). No la toques; tu primera entrada es la 1.
 
 ## Entrega
-- `README.md` en `M5/` (ya hay un borrador con las secciones) con:
-  - Qué es la landing (producto, público, dirección visual) y captura o descripción en móvil y escritorio.
-  - Cómo arrancar (`npm install`, `npm run dev`).
-  - Estructura de carpetas.
-  - **Sistema de diseño**: tabla de tokens de `@theme` y qué tonos valen para texto en cada tema.
-  - Breakpoints usados y por qué.
-  - **Uso de IA**: declaración de cómo he usado Claude Code (modelo Claude Opus 5.5), enlazando a `PROMPTS.md`.
-  - **Autopsia**: una decisión mía o algo que le corregí a la IA, la alternativa que descarté y por qué. Ve apuntando candidatos en el progreso mientras trabajamos (la última pregunta de la defensa siempre es sobre «Uso de IA» y «Autopsia»).
-- Commits pequeños y con sentido; repo limpio (sin `node_modules`, sin `dist`, sin archivos sueltos).
+
+* `README.md` de la M5 (ya hay un borrador con las secciones; **no** copiar el de la M4) con:
+
+  * Qué es (la Recipe Box rediseñada con Tailwind) y qué ha cambiado respecto a la M4.
+  * Cómo arrancar (`npm install`, `.env` desde `.env.example`, `npm run api` + `npm run dev`).
+  * Estructura de carpetas.
+  * **Sistema de diseño**: tabla de tokens de `@theme` y qué tonos valen para texto en cada tema.
+  * Breakpoints usados y por qué.
+  * **Uso de IA**: declaración de cómo he usado Claude (chat) y Claude Code (modelo Claude Opus 5.5), enlazando a `PROMPTS.md`.
+  * **Autopsia**: una decisión mía o algo que le corregí a la IA, la alternativa que descarté y por qué. Ve apuntando candidatos mientras trabajamos (la última pregunta de la defensa siempre es sobre «Uso de IA» y «Autopsia»).
+* Commits pequeños y con sentido; repo limpio (sin `node\\\_modules`, sin `dist`, sin `.env`, sin archivos sueltos).
+

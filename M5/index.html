@@ -1,24 +1,18 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>M5 · Pixel Perfect</title>
-    <!--
-      Pone la clase "dark" en <html> ANTES de que React pinte nada,
-      para que no haya un parpadeo en claro al cargar en modo oscuro.
-      Prioridad: lo que eligió el usuario (localStorage) > tema del sistema.
-    -->
+    <title>Recipe Box</title>
     <script>
+      // Aplica el tema guardado antes de que cargue React, para evitar un parpadeo.
       try {
-        const guardado = localStorage.getItem('tema')
-        const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches
-        if (guardado === 'oscuro' || (!guardado && sistemaOscuro)) {
-          document.documentElement.classList.add('dark')
-        }
+        const guardado = JSON.parse(localStorage.getItem('recetario:tema'));
+        const oscuro = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.tema = guardado ?? (oscuro ? 'oscuro' : 'claro');
       } catch {
-        // Si localStorage no está disponible, se queda en claro.
+        // Sin acceso a localStorage: se queda el tema claro hasta que cargue React.
       }
     </script>
   </head>
