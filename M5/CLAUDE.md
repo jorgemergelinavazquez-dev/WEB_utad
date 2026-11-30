@@ -125,11 +125,21 @@ Objetivos:
 
 * Que no parezca una plantilla: tipografías con carácter, paleta propia pensada para comida/cocina, alguna decisión reconocible (formas, composición del hero). Antes de construir, propónme dos direcciones visuales y elijo yo.
 
+### Dirección visual elegida: A) «Cuaderno de cocina» (decidido el 2026-11-30)
+
+* **Idea:** editorial y cálida, como un recetario de cocina bien maquetado. Descartada la B («Mercado»: pop, bordes gruesos y sombras duras).
+* **Tipografías:** **Fraunces** (títulos, serif con carácter; alguna palabra en cursiva) y **DM Sans** (texto). Cargarlas de verdad (Google Fonts o `@fontsource`).
+* **Paleta clara:** fondo papel crema `#FBF6EE`, texto tinta marrón `#2B211C`, marca rojo tomate `#B4381F`, acento verde salvia de la M4 `#4F7A6D` (albahaca).
+* **Paleta oscura («cocina de noche»):** fondo café `#1C1512`, superficies `#2A201B`, texto crema, tomate más claro `#F0876A`.
+* **Portada (hero):** título grande en serif con una palabra en cursiva, frase corta, buscador grande; «Surprise me» como sello redondo un poco girado.
+* **Decisión reconocible:** tarjetas como fichas de recetario (borde discontinuo, categoría como etiqueta) y pestañas como separadores de cuaderno.
+* **Ojo:** comprobar el contraste del tomate sobre crema (y del tomate claro sobre café) en el paso 4; ajustar tonos si no llegan a AA.
+
 ## Plan de trabajo y progreso (ir actualizando)
 
 1. ✅ **Copiar la M4 en M5** (hecho el 2026-11-30, entrada 3 de `PROMPTS.md`: `npm run lint` y `npm run build` pasan; falta probar a mano `npm run api` + `npm run dev`): sustituir el proyecto base por todo lo de `M4/` (sin `node\\\_modules`, `dist`, `.env`, `.claude`, `CLAUDE.md`, `PROMPTS.md` ni `README.md`), conservando lo indicado en «Punto de partida». `package.json` con `"name": "m5"`; quitar oxlint. `npm install`, crear `.env` desde `.env.example`, comprobar que `npm run api` + `npm run dev`, `npm run lint` y `npm run build` funcionan igual que en la M4.
 2. ✅ **Instalar Tailwind** (hecho el 2026-11-30, entrada 5 de `PROMPTS.md`: el script anti-parpadeo de la M4 ya cumplía y no se tocó; el preflight de Tailwind puede cambiar algo el aspecto heredado hasta el paso 5) (`tailwindcss` y `@tailwindcss/vite` 4.x), registrar el plugin, `@import "tailwindcss";`, `@custom-variant dark` con `data-tema` y script anti-parpadeo adaptado. Comprobar que no hay `tailwind.config.js`.
-3. ⬜ **Dirección visual**: proponerme dos opciones y elegir.
+3. ✅ **Dirección visual**: proponerme dos opciones y elegir. Elegida la A, «Cuaderno de cocina» (ver «Dirección visual elegida»; entradas 12 y 13 de `PROMPTS.md`).
 4. ⬜ **Sistema de diseño**: `@theme` con tokens y fuentes cargadas.
 5. ⬜ **Migrar componentes a Tailwind** uno a uno (hero/cabecera, buscador, pestañas, filtro, tarjetas, lista, detalle, formulario, «My recipes», botón de tema). Al acabar, borrar `App.css` y dejar `index.css` solo con Tailwind.
 6. ⬜ **Responsive** revisado en 360 / 768 / 1280.
