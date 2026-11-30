@@ -401,3 +401,72 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Le pedí el foco más oscuro que el borde sin foco, con el mismo grosor. **Candidato para la autopsia:** el foco tomate que propuso la IA se confundía con el rojo de error.
 
 ---
+
+## 34. Paso 6: revisión responsive a 360, 768 y 1280
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > sí, haz el paso 6
+- **Qué hizo:** Instaló `puppeteer-core` en una carpeta temporal fuera del proyecto (no toca el `package.json`) y escribió un script que abre la app en Chrome sin ventana a 360, 768 y 1280 px, en tema claro y oscuro. En cada caso hace la portada, una búsqueda («chicken»), abre el modal de una receta, abre «My recipes» con el formulario desplegado y lo cierra. Hizo capturas de cada paso y midió si algo se sale por la derecha.
+  - **Resultado:** ningún scroll horizontal en los 30 casos. Lo único que se salía era el logo flotante de las React Query Devtools, que es `fixed` y solo aparece en desarrollo.
+  - En las capturas se ve que la rejilla pasa de 1 a 3 y a 4 columnas, que el sello baja debajo del buscador en móvil, que el formulario va en 1 o 2 columnas y que el modal cabe en móvil con el botón de cerrar fijo arriba.
+  - **Fallo encontrado y corregido:** a 360px, en el tema claro, «Recipe Box» se partía en dos líneas y el cartel quedaba muy alto; el título pasa a `text-4xl sm:text-5xl md:text-6xl`. Lo comprobó con una segunda ronda de capturas.
+  - Dejó apuntados en el `CLAUDE.md` los breakpoints usados y por qué (los de Tailwind por defecto: `sm`, `md`, `xl`), para el README. Lint y build pasan.
+- **Archivos tocados:** `src/App.jsx`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 35. Cómo revisarlo en el móvil
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > quiero poder revisarlo yo en el movil, puedo hacerlo?
+- **Qué hizo:** Miró la IP del ordenador en la wifi (`ipconfig`) y explicó dos formas sin tocar código: el modo dispositivo de las DevTools de Chrome en el propio ordenador, y el móvil de verdad en la misma wifi con `npm.cmd run dev -- --host`. Para el móvil avisó de que «My recipes» fallará porque `.env` apunta a `localhost:3001` (en el móvil, `localhost` es el propio móvil) y explicó cómo cambiarlo solo en `.env`, que no se sube. También avisó de que el cortafuegos de Windows puede pedir permiso de administrador y de que algunas wifis (universidad, invitados) no dejan que los dispositivos se vean entre sí. No cambió nada.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 36. .env apuntando a la IP del ordenador para probar en el móvil
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vale, pues cambia eso que dices del .env
+- **Qué hizo:** Cambió en `.env` `VITE_API_URL=http://localhost:3001` por `VITE_API_URL=http://192.168.1.54:3001`, la IP del ordenador en la wifi. Comprobó que `.env` sigue ignorado por git (no se sube) y que json-server responde por esa IP (HTTP 200). Recordó que hay que reiniciar `npm.cmd run dev -- --host` para que Vite lea el `.env` nuevo, y que al acabar conviene volver a `localhost`.
+- **Archivos tocados:** `.env` (no se sube), `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 37. ¿Pasa algo por dejar el .env con la IP?
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > ya lo he probado, hay algun problema con dejarlo asi?
+- **Qué hizo:** Comprobó que `.env` sigue ignorado por git y que `.env.example` (el que se sube) sigue con `localhost:3001`, así que a la entrega no le afecta. Explicó los inconvenientes de dejarlo así en local: la IP la da el router y puede cambiar, en otra wifi «My recipes» fallaría con «Couldn't reach the recipes API», y con `--host` cualquiera en la misma wifi puede ver la app y añadir recetas. Recomendó volver a `localhost` cuando no esté probando en el móvil. No cambió nada.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 38. Volver a localhost en el .env
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vale, vuelve a poner localhost
+- **Qué hizo:** Volvió a poner `VITE_API_URL=http://localhost:3001` en `.env` y comprobó que el archivo queda idéntico a `.env.example`. Recordó reiniciar `npm.cmd run dev` (ya sin `--host`) para que Vite lea el cambio.
+- **Archivos tocados:** `.env` (no se sube), `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 39. Paso 7: auditoría de accesibilidad y contraste
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vamos a terminar el 7
+- **Qué hizo:** Instaló `axe-core` (la librería de auditoría que usan las DevTools de Chrome) en la carpeta temporal y escribió un script que, con Chrome sin ventana, la pasa por la portada, los resultados, el modal y el formulario enviado vacío para que salgan los errores. Lo hizo en los dos temas y a 360 y 1280 px. El envío vacío no llega al servidor porque Zod lo bloquea. El mismo script recorre la página con Tab mirando el contorno de foco, abre el modal con el teclado, mide los objetivos táctiles y prueba con «reducir movimiento» activado.
+  - **Encontrado y arreglado:**
+    1. **El modal (heredado de la M4) no metía el foco dentro, y Tab seguía por la página de detrás.** Pasó a usar el elemento nativo `<dialog>` con `showModal()`: el navegador mete el foco dentro, vuelve inerte el fondo y cierra con Escape, así que sobra el `useEffect` que escuchaba el teclado. Al cerrar, el foco vuelve a la tarjeta que lo abrió. También desaparece el aviso de axe por `role="dialog"` en un `<article>`. **Me avisó de que esto cambia lógica del componente**, como pide el `CLAUDE.md`.
+    2. Los `<summary>` de My recipes medían 24 px de alto; con `py-2.5` llegan a 44.
+    3. Donde una letra cruza un renglón del papel rayado, el texto secundario bajaba a 4.44:1 y el tomate («Clear form») a 4.07:1. Bajó los renglones del 28% al 20% (quedan en 4.96 y 4.56) y recalculó el contorno del cuaderno como punto medio: `#676C69` pasa a `#6E726E`.
+  - **Resultado final:** 0 violaciones de axe en los 16 casos. Foco visible de 3 px en todo lo que recibe Tab. En el modal, el foco entra, se queda dentro y vuelve a la tarjeta al cerrar. Nada interactivo mide menos de 44 px. Con «reducir movimiento» ni las fichas ni el sello se mueven. Los contrastes que axe no puede medir (título de madera y tiza, estrella sobre la foto, texto sobre los renglones) los calculó a mano y todos pasan AA. Comprobó con capturas que el modal nuevo se ve igual a 360 y 1280. Lint y build pasan.
+- **Archivos tocados:** `src/components/DetalleReceta.jsx`, `src/components/ListaMisRecetas.jsx`, `src/index.css`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno. **Candidato para la autopsia:** el fallo de foco del modal venía de la M4 y no se vio hasta auditar con axe y con el teclado.
+
+---

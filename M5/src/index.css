@@ -21,7 +21,7 @@
   --color-error: #9f1f12;
   --color-borde: #e4d9c8; /* líneas decorativas */
   --color-borde-fuerte: #8c7b6b; /* bordes de campos y fichas (3:1) */
-  --color-borde-cuaderno: #676c69; /* contorno del formulario: punto medio entre negro y los renglones (5:1) */
+  --color-borde-cuaderno: #6e726e; /* contorno del formulario: punto medio entre negro y los renglones (4.8:1) */
 
   /* Tema oscuro: cocina de noche */
   --color-cafe: #1c1512;
@@ -104,7 +104,8 @@
   background-color: var(--color-ficha);
   background-image:
     linear-gradient(90deg, transparent calc(var(--spacing-margen) - 1px), color-mix(in srgb, var(--color-tomate) 45%, transparent) calc(var(--spacing-margen) - 1px) calc(var(--spacing-margen) + 1px), transparent calc(var(--spacing-margen) + 1px)),
-    repeating-linear-gradient(transparent 0 calc(var(--spacing-renglon) - 1px), color-mix(in srgb, var(--color-salvia) 28%, transparent) calc(var(--spacing-renglon) - 1px) var(--spacing-renglon));
+    repeating-linear-gradient(transparent 0 calc(var(--spacing-renglon) - 1px), color-mix(in srgb, var(--color-salvia) 20%, transparent) calc(var(--spacing-renglon) - 1px) var(--spacing-renglon));
+  /* 20% (no más): así el texto que cruza un renglón sigue pasando AA (tinta-suave 4.96:1, tomate 4.56:1) */
 }
 
 /* La misma hoja de noche: renglones crema muy tenues y margen tomate claro */

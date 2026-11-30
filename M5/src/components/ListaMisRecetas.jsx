@@ -15,7 +15,8 @@ const fechaLegible = (iso) => {
 };
 
 // Resumen de <details> con foco visible (se abre con Enter sin JavaScript).
-const RESUMEN = `cursor-pointer rounded-xs font-semibold ${FOCO}`;
+// py-2.5: 24px de texto + 20px de relleno = 44px, el tamaño táctil mínimo.
+const RESUMEN = `cursor-pointer rounded-xs py-2.5 font-semibold ${FOCO}`;
 
 // Misma ficha de recetario que TarjetaReceta: borde discontinuo y casi recta.
 function TarjetaMiReceta({ receta }) {

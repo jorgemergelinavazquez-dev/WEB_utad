@@ -100,7 +100,8 @@ function App() {
         {/* De día, cartel de madera de tienda; de noche, pizarra de emplatado */}
         <div className="cartel-marco dark:pizarra-sombra">
           <div className="cartel-panel dark:pizarra">
-            <h1 className="font-display text-5xl leading-tight font-bold tracking-tight texto-madera sm:text-6xl dark:font-semibold dark:texto-tiza">
+            {/* text-4xl en móvil para que «Recipe Box» quepa en una línea a 360px */}
+            <h1 className="font-display text-4xl leading-tight font-bold tracking-tight texto-madera sm:text-5xl md:text-6xl dark:font-semibold dark:texto-tiza">
               Recipe <em className="font-medium dark:texto-tiza-tomate">Box</em>
             </h1>
           </div>

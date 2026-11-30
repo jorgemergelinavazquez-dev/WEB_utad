@@ -1,29 +1,40 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Boton } from './Boton';
 import { FOCO, TEXTO_SUAVE } from '../estilos';
 
+// El detalle usa el elemento nativo <dialog> abierto con showModal(). El navegador ya hace
+// lo que un modal accesible necesita: mete el foco dentro, no deja que Tab salga a la página
+// de detrás (la vuelve inerte) y cierra con Escape. Por eso ya no hace falta escuchar el teclado.
 export function DetalleReceta({ receta, esFavorita, onAlternarFavorita, onCerrar }) {
-  // Escuchar el teclado es un sistema externo a React: efecto con limpieza,
-  // para no dejar el listener vivo cuando se cierra el detalle.
+  const dialogo = useRef(null);
+  const anterior = useRef(null); // el botón que abrió el detalle, para devolverle el foco
+
+  // Abrir el <dialog> es hablar con el DOM (sistema externo a React): efecto.
   useEffect(() => {
-    const alPulsarTecla = (evento) => {
-      if (evento.key === 'Escape') onCerrar();
-    };
-    window.addEventListener('keydown', alPulsarTecla);
-    return () => window.removeEventListener('keydown', alPulsarTecla);
-  }, [onCerrar]);
+    // Solo la primera vez: en desarrollo (StrictMode) el efecto se ejecuta dos veces.
+    if (!anterior.current) anterior.current = document.activeElement;
+    const elemento = dialogo.current;
+    if (!elemento.open) elemento.showModal();
+    // Al desmontar, el foco vuelve a la tarjeta que se pulsó (si no, se pierde al principio de la página).
+    return () => anterior.current?.focus();
+  }, []);
+
+  // Clic en el fondo oscuro: el destino del clic es el propio <dialog> (el contenido va en un div aparte).
+  const alPulsarFondo = (evento) => {
+    if (evento.target === evento.currentTarget) onCerrar();
+  };
 
   return (
-    // El modal sí es un elemento superpuesto de verdad: fixed sobre toda la página.
-    // Grid + place-items-center lo centra; el padding deja ver el fondo en móvil.
-    <div className="fixed inset-0 z-10 grid place-items-center bg-black/60 p-3 sm:p-6" onClick={onCerrar}>
-      <article
-        className="max-h-full w-full max-w-2xl overflow-y-auto rounded-ficha bg-ficha p-4 text-tinta shadow-hoja sm:p-6 dark:bg-cafe-ficha dark:text-crema"
-        role="dialog"
-        aria-modal="true"
-        aria-label={receta.nombre}
-        onClick={(evento) => evento.stopPropagation()}
-      >
+    // backdrop: pinta el fondo oscuro que el navegador pone detrás del modal.
+    // w-2xl es el ancho deseado; en móvil el propio navegador lo limita al ancho de la pantalla con margen.
+    <dialog
+      ref={dialogo}
+      aria-label={receta.nombre}
+      onClose={onCerrar}
+      onClick={alPulsarFondo}
+      className="m-auto w-2xl rounded-ficha bg-ficha p-0 text-tinta shadow-hoja backdrop:bg-black/60 dark:bg-cafe-ficha dark:text-crema"
+    >
+      <div className="p-4 sm:p-6">
         {/* sticky: el botón de cerrar sigue a la vista aunque bajes por la receta */}
         <div className="sticky top-0 z-10 flex justify-end pb-2">
           <button
@@ -64,7 +75,7 @@ export function DetalleReceta({ receta, esFavorita, onAlternarFavorita, onCerrar
 
         <h3 className="mt-6 mb-2 font-display text-xl font-semibold">Instructions</h3>
         <p className="leading-relaxed whitespace-pre-line">{receta.instrucciones}</p>
-      </article>
-    </div>
+      </div>
+    </dialog>
   );
 }
