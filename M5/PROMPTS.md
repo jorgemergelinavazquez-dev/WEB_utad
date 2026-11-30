@@ -505,3 +505,27 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Vi la B y la C en el muestrario y al final elegí la A y la B. Descarté la C (el sello que se estampa).
 
 ---
+
+## 43. Paso 9: README y cierre
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > sí, haz el paso 9
+- **Qué hizo:**
+  - **README.md reescrito entero.** El borrador era del proyecto base: hablaba de una landing «por decidir» y de oxlint. Secciones: qué es y qué cambia respecto a la M4 (tabla), cómo se ve en móvil, escritorio y oscuro, cómo arrancar (con el truco de `npm.cmd` para PowerShell), estructura de carpetas, sistema de diseño (dirección visual, tabla de colores, qué tonos valen para texto con su contraste en los dos temas, casos calculados a mano, tipografía, radios, sombras, espaciado y utilidades propias), breakpoints y por qué, dónde se usa Flex y dónde Grid, modo oscuro, accesibilidad, bonus, **Uso de IA** (Claude en el chat y Claude Code, los dos Opus 5.5, separando lo que hizo la IA de lo que decidí yo, con enlace a este registro) y **Autopsia** (el color del foco: la IA lo puso en tomate, se confundía con el rojo de error; la alternativa descartada era dejarlo porque pasaba el contraste).
+  - No enlazó el muestrario de claude.ai porque es privado y el profesor no podría abrirlo.
+  - Revisó `db.json`: no ha cambiado desde la M4. Tiene la receta de prueba y la receta corrupta a propósito del bonus de la M4, y se deja así.
+  - Comprobación final: lint y build pasan; no hay `tailwind.config.js`, `postcss.config.js`, `.oxlintrc.json`, `App.css`, `@apply` ni `@tailwind`; no queda oxlint en las dependencias; `name` es `m5`; `.env` y `node_modules/` están ignorados y no hay `dist/`. Marcó el paso 9 en el `CLAUDE.md`.
+- **Archivos tocados:** `README.md`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 44. Cómo ver el README con formato
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > como hago para que el reedme se vea ejecutado
+- **Qué hizo:** Explicó cómo ver el README con formato (renderizado): la vista previa de Markdown de VS Code (Ctrl+Shift+V, o Ctrl+K y luego V para verla al lado) y GitHub, que lo muestra con formato al hacer push de la rama `M5`. No cambió nada.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
