@@ -1,0 +1,5 @@
+.brillo { box-shadow: 0 0 20px cyan; }
+
+.claro { background: white; color: black; }
+.oscuro { background: black; color: white; }
+.neon { background: indigo; color: lime; }

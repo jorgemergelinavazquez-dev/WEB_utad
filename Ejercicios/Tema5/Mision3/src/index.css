@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-aurora-50: oklch(0.97 0.02 290);
+  --color-aurora-100: oklch(0.93 0.04 290);
+  --color-aurora-200: oklch(0.87 0.08 290);
+  --color-aurora-300: oklch(0.79 0.12 290);
+  --color-aurora-400: oklch(0.7 0.17 290);
+  --color-aurora-500: oklch(0.6 0.21 290);
+  --color-aurora-600: oklch(0.53 0.22 290);
+  --color-aurora-700: oklch(0.46 0.2 290);
+
+  --font-display: Georgia, serif;
+  --radius-card: 1.25rem;
+}

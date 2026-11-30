@@ -1,0 +1,18 @@
+export const PREGUNTAS = [
+  { id: "q1",
+    texto: "¿Qué hook añade memoria a un componente?",
+    opciones: ["useEffect", "useState", "useRef", "useContext"],
+    correcta: 1 },
+  { id: "q2",
+    texto: "¿Qué prop necesita cada elemento de una lista?",
+    opciones: ["id", "index", "name", "key"],
+    correcta: 3 },
+  { id: "q3",
+    texto: "¿Cómo recibe datos un componente de su padre?",
+    opciones: ["Con props", "Con estado", "Con refs", "Con efectos"],
+    correcta: 0 },
+  { id: "q4",
+    texto: "¿Qué se debe hacer con un array que está en el estado?",
+    opciones: ["Usar push", "Usar sort", "Crear una copia nueva", "Cambiar sus posiciones"],
+    correcta: 2 },
+];
