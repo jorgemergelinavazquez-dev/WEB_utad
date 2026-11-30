@@ -248,3 +248,18 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Ninguno.
 
 ---
+
+## 22. Paso 5: migrar BotonTema y Buscador
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > sí, empieza con el BotonTema y el Buscador
+- **Qué hizo:**
+  - `BotonTema.jsx`: todo con utilidades de Tailwind. Botón de 44px de alto (`h-11`), redondo, con colores en pareja claro/oscuro, hover en tomate y foco visible. El emoji va con `aria-hidden`, porque el nombre accesible ya lo da `aria-label`. En `App.jsx`, el botón pasa a una fila propia con `flex justify-end` dentro de la cabecera: antes se colocaba con `position: absolute`, que el `CLAUDE.md` pide evitar para maquetar.
+  - `Buscador.jsx`: flex con `flex-wrap`. El campo y «Search» van juntos y el sello al lado; en móvil el sello baja solo a otra fila, sin media queries. «Surprise me» es ahora un sello redondo de 84px (`size-21`) con borde discontinuo tomate, letra Fraunces y girado 8°. Al pasar el ratón se rellena de tomate y se endereza, pero el giro solo con `motion-safe:` para respetar a quien pide menos movimiento.
+  - Foco en todo lo interactivo con `focus-visible:outline-3 outline-offset-2 outline-tomate` (`outline-tomate-claro` en oscuro). Usó outline y no ring porque el modo de alto contraste de Windows mantiene los outline y borra las sombras, y ring es una sombra. Lo anotó en el `CLAUDE.md`.
+  - `App.css`: borró `.boton-tema` y `.buscador`. Mantuvo `.secundario` porque lo usan otros tres componentes.
+  - Comprobó que lint y build pasan y que todas las clases nuevas aparecen en el CSS generado. No pudo verlo en el navegador.
+- **Archivos tocados:** `src/components/BotonTema.jsx`, `src/components/Buscador.jsx`, `src/App.jsx`, `src/App.css`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---

@@ -91,8 +91,11 @@ function App() {
     // (más margen al crecer) y a partir de xl se centra con un ancho máximo.
     <div className="mx-3 my-4 max-w-6xl rounded-ficha bg-papel px-4 pt-6 pb-12 shadow-hoja sm:mx-6 sm:my-8 sm:px-8 xl:mx-auto dark:bg-cafe">
       {/* Portada (hero): cartel con el nombre, frase y buscador como llamada a la acción */}
-      <header className="relative mb-6 flex flex-col items-center gap-5 text-center">
-        <BotonTema tema={tema} onAlternar={alternarTema} />
+      <header className="mb-6 flex flex-col items-center gap-5 text-center">
+        {/* El botón de tema va en su propia fila, a la derecha (antes era position: absolute) */}
+        <div className="flex w-full justify-end">
+          <BotonTema tema={tema} onAlternar={alternarTema} />
+        </div>
         {/* De día, cartel de madera de tienda; de noche, pizarra de emplatado */}
         <div className="cartel-marco dark:pizarra-sombra">
           <div className="cartel-panel dark:pizarra">

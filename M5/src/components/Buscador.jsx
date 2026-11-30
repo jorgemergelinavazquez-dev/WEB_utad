@@ -12,17 +12,35 @@ export function Buscador({ onBuscar, onSorpresa }) {
   };
 
   return (
-    <form className="buscador" onSubmit={enviar}>
-      <input
-        type="search"
-        value={texto}
-        onChange={(evento) => setTexto(evento.target.value)}
-        placeholder="e.g. chicken, pasta, cake…"
-        aria-label="Dish name"
-      />
-      <button type="submit">Search</button>
-      <button type="button" className="secundario" onClick={onSorpresa}>
-        🎲 Surprise me
+    // Flex en una dimensión: campo + Search juntos y el sello al lado.
+    // Con flex-wrap, en móvil el sello baja a su propia fila sin media queries.
+    <form className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-4" onSubmit={enviar}>
+      <div className="flex min-w-0 flex-1 basis-72 gap-2">
+        <input
+          type="search"
+          value={texto}
+          onChange={(evento) => setTexto(evento.target.value)}
+          placeholder="e.g. chicken, pasta, cake…"
+          aria-label="Dish name"
+          className="h-11 min-w-0 flex-1 rounded-campo border border-borde-fuerte bg-campo px-3 text-base text-tinta placeholder:text-tinta-suave focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:border-borde-noche-fuerte dark:bg-cafe-campo dark:text-crema dark:placeholder:text-crema-suave dark:focus-visible:outline-tomate-claro"
+        />
+        <button
+          type="submit"
+          className="h-11 shrink-0 cursor-pointer rounded-campo bg-tomate px-5 font-bold text-white hover:bg-tomate-oscuro focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate dark:bg-tomate-claro dark:text-cafe dark:hover:bg-tomate-claro-hover dark:focus-visible:outline-tomate-claro"
+        >
+          Search
+        </button>
+      </div>
+
+      {/* «Surprise me» como un sello de tinta: redondo, borde discontinuo y un poco girado.
+          Al pasar el ratón se endereza (solo si el usuario no ha pedido menos movimiento). */}
+      <button
+        type="button"
+        onClick={onSorpresa}
+        className="grid size-21 shrink-0 -rotate-8 cursor-pointer place-items-center content-center rounded-full border-2 border-dashed border-tomate bg-ficha font-display text-sm leading-tight font-semibold text-tomate shadow-ficha hover:bg-tomate hover:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-tomate motion-safe:transition-transform motion-safe:hover:rotate-0 motion-safe:hover:scale-105 dark:border-tomate-claro dark:bg-cafe-ficha dark:text-tomate-claro dark:hover:bg-tomate-claro dark:hover:text-cafe dark:focus-visible:outline-tomate-claro"
+      >
+        <span aria-hidden="true">🎲</span>
+        Surprise me
       </button>
     </form>
   );

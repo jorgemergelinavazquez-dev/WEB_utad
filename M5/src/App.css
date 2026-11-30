@@ -1,59 +1,7 @@
-/* .app, header, h1 y .subtitulo ya están migrados a Tailwind (App.jsx) */
+/* Ya migrados a Tailwind: .app, header, h1, .subtitulo (App.jsx),
+   .boton-tema (BotonTema.jsx) y .buscador (Buscador.jsx) */
 
-/* Cabecera y buscador */
-.boton-tema {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 0.4rem 0.9rem;
-  border-radius: 999px;
-  border: 1px solid var(--borde);
-  background-color: var(--tarjeta);
-  color: var(--texto);
-}
-
-.boton-tema:hover {
-  border-color: var(--acento);
-}
-
-@media (max-width: 600px) {
-  .boton-tema {
-    position: static;
-    margin-bottom: 1rem;
-  }
-}
-
-.buscador {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  justify-content: center;
-}
-
-.buscador input {
-  flex: 1 1 260px;
-  max-width: 420px;
-  padding: 0.75rem;
-  border-radius: 6px;
-  border: 1px solid var(--borde);
-  background-color: var(--campo);
-  color: var(--texto);
-  font: inherit;
-}
-
-.buscador button[type='submit'] {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 6px;
-  background-color: var(--acento);
-  color: var(--sobre-acento);
-  font-weight: 700;
-}
-
-.buscador button[type='submit']:hover {
-  background-color: var(--acento-hover);
-}
-
+/* Botón secundario: lo siguen usando DetalleReceta, FormularioReceta y ListaMisRecetas */
 .secundario {
   padding: 0.6rem 1.1rem;
   border-radius: 6px;
