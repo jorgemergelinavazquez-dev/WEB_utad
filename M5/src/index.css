@@ -1,3 +1,15 @@
+@import "tailwindcss";
+
+/* Modo oscuro: dark: se activa cuando <html> tiene data-tema="oscuro"
+   (lo pone el script de index.html antes de pintar y luego App.jsx). */
+@custom-variant dark (&:where([data-tema=oscuro], [data-tema=oscuro] *));
+
+/* Tokens del sistema de diseño: se rellenan en el paso 4. */
+@theme {
+}
+
+/* ---- CSS heredado de la M4: se va quitando en el paso 5 ---- */
+
 /* Tema claro (por defecto): grises cálidos y un verde salvia de acento */
 :root {
   --fondo: #f5f5f4;

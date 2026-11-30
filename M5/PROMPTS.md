@@ -60,3 +60,23 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Ninguno.
 
 ---
+
+## 4. Comprobar que entiende la misión
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > ya sabes de que va la M5?
+- **Qué hizo:** Resumió de qué va la M5 según el `CLAUDE.md`: qué hay que hacer, la rúbrica y los pasos que quedan.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 5. Paso 2 del plan: instalar Tailwind
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > sí, haz el paso 2
+- **Qué hizo:** Instaló `tailwindcss` y `@tailwindcss/vite` (los dos en la 4.3.5) y registró el plugin en `vite.config.js` (`plugins: [react(), tailwindcss()]`). Al principio de `src/index.css` puso `@import "tailwindcss";`, `@custom-variant dark (&:where([data-tema=oscuro], [data-tema=oscuro] *));` y un `@theme` vacío para el paso 4. El CSS de la M4 sigue debajo, marcado para quitarlo en el paso 5. No tocó `index.html`: el script de la M4 ya lee `recetario:tema` con `JSON.parse`, usa `prefers-color-scheme` si no hay nada guardado y pone `data-tema` antes de pintar. Comprobó que no hay `tailwind.config.js` ni `postcss.config.js`, que `npm run lint` y `npm run build` pasan, y que el CSS generado lleva Tailwind v4.3.5 y el selector `:where([data-tema=oscuro], …)` (con un archivo de prueba temporal con `dark:text-red-500`, ya borrado). Borró el `dist/` que genera el build.
+- **Archivos tocados:** `package.json`, `package-lock.json`, `vite.config.js`, `src/index.css`, `CLAUDE.md` (progreso) y `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---

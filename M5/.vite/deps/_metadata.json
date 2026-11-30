@@ -1,0 +1,86 @@
+{
+  "hash": "c0bb00f2",
+  "configHash": "3c367f8d",
+  "lockfileHash": "35d3423f",
+  "browserHash": "ebe485b2",
+  "optimized": {
+    "@hookform/resolvers/zod": {
+      "src": "../../node_modules/@hookform/resolvers/zod/dist/zod.mjs",
+      "file": "@hookform_resolvers_zod.js",
+      "fileHash": "b947fdc0",
+      "needsInterop": false
+    },
+    "@tanstack/react-query-devtools": {
+      "src": "../../node_modules/@tanstack/react-query-devtools/build/modern/index.js",
+      "file": "@tanstack_react-query-devtools.js",
+      "fileHash": "b5da5994",
+      "needsInterop": false
+    },
+    "@tanstack/react-query": {
+      "src": "../../node_modules/@tanstack/react-query/build/modern/index.js",
+      "file": "@tanstack_react-query.js",
+      "fileHash": "7b178556",
+      "needsInterop": false
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "1b4210f3",
+      "needsInterop": true
+    },
+    "react-hook-form": {
+      "src": "../../node_modules/react-hook-form/dist/index.esm.mjs",
+      "file": "react-hook-form.js",
+      "fileHash": "d3baa942",
+      "needsInterop": false
+    },
+    "react": {
+      "src": "../../node_modules/react/index.js",
+      "file": "react.js",
+      "fileHash": "3771c5b3",
+      "needsInterop": true
+    },
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "09801992",
+      "needsInterop": true
+    },
+    "zod": {
+      "src": "../../node_modules/zod/index.js",
+      "file": "zod.js",
+      "fileHash": "6bb8b00f",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "Devtools-CXcMqCPe-BbheMmuj": {
+      "file": "Devtools-CXcMqCPe-BbheMmuj.js",
+      "isDynamicEntry": false
+    },
+    "DevtoolsComponent-C7hVCcUy-DBbMo4M-": {
+      "file": "DevtoolsComponent-C7hVCcUy-DBbMo4M-.js",
+      "isDynamicEntry": true
+    },
+    "DevtoolsPanelComponent-XShN-s8X-Dy_ajg67": {
+      "file": "DevtoolsPanelComponent-XShN-s8X-Dy_ajg67.js",
+      "isDynamicEntry": true
+    },
+    "modern-zyXXo3Qt": {
+      "file": "modern-zyXXo3Qt.js",
+      "isDynamicEntry": false
+    },
+    "react-4hkZzRew": {
+      "file": "react-4hkZzRew.js",
+      "isDynamicEntry": false
+    },
+    "rolldown-runtime-SbdDWaPq": {
+      "file": "rolldown-runtime-SbdDWaPq.js",
+      "isDynamicEntry": false
+    },
+    "utils-D7iZi04l-8Cx_FMjq": {
+      "file": "utils-D7iZi04l-8Cx_FMjq.js",
+      "isDynamicEntry": false
+    }
+  }
+}

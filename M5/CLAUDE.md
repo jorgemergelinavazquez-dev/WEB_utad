@@ -128,7 +128,7 @@ Objetivos:
 ## Plan de trabajo y progreso (ir actualizando)
 
 1. ✅ **Copiar la M4 en M5** (hecho el 2026-11-30, entrada 3 de `PROMPTS.md`: `npm run lint` y `npm run build` pasan; falta probar a mano `npm run api` + `npm run dev`): sustituir el proyecto base por todo lo de `M4/` (sin `node\\\_modules`, `dist`, `.env`, `.claude`, `CLAUDE.md`, `PROMPTS.md` ni `README.md`), conservando lo indicado en «Punto de partida». `package.json` con `"name": "m5"`; quitar oxlint. `npm install`, crear `.env` desde `.env.example`, comprobar que `npm run api` + `npm run dev`, `npm run lint` y `npm run build` funcionan igual que en la M4.
-2. ⬜ **Instalar Tailwind** (`tailwindcss` y `@tailwindcss/vite` 4.x), registrar el plugin, `@import "tailwindcss";`, `@custom-variant dark` con `data-tema` y script anti-parpadeo adaptado. Comprobar que no hay `tailwind.config.js`.
+2. ✅ **Instalar Tailwind** (hecho el 2026-11-30, entrada 5 de `PROMPTS.md`: el script anti-parpadeo de la M4 ya cumplía y no se tocó; el preflight de Tailwind puede cambiar algo el aspecto heredado hasta el paso 5) (`tailwindcss` y `@tailwindcss/vite` 4.x), registrar el plugin, `@import "tailwindcss";`, `@custom-variant dark` con `data-tema` y script anti-parpadeo adaptado. Comprobar que no hay `tailwind.config.js`.
 3. ⬜ **Dirección visual**: proponerme dos opciones y elegir.
 4. ⬜ **Sistema de diseño**: `@theme` con tokens y fuentes cargadas.
 5. ⬜ **Migrar componentes a Tailwind** uno a uno (hero/cabecera, buscador, pestañas, filtro, tarjetas, lista, detalle, formulario, «My recipes», botón de tema). Al acabar, borrar `App.css` y dejar `index.css` solo con Tailwind.
