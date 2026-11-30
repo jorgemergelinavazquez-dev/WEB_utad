@@ -163,3 +163,88 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **Cambios / rechazos:** Elegí la A («Cuaderno de cocina») y descarté la B («Mercado»).
 
 ---
+
+## 14. Explicar los tokens con un ejemplo visual
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > primero esplicame que colores vas a usar en cada tema, radios y eso, si puedes ponme un ejemplo visual
+- **Qué hizo:** Calculó con un script el contraste WCAG de cada pareja de colores. Ajustó dos tonos: el texto en verde salvia pasa a `#3F6559` (el `#4F7A6D` de la M4 se quedaba justo en 4.50:1) y el borde de los campos en oscuro pasa a `#8E7A6A` (el anterior no llegaba a 3:1 sobre el fondo del campo). Publicó un muestrario visual como Artifact de claude.ai (privado): la Recipe Box en miniatura en tema claro y oscuro, la tabla de colores con su contraste y los radios, sombras y fuentes. Explicó la propuesta de tokens para `@theme`. No tocó código del proyecto.
+- **Archivos tocados:** `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Ninguno todavía; pendiente de que dé el visto bueno a la propuesta.
+
+---
+
+## 15. Fondo de mantel de cuadros
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > me molan los tonos, pero me esperaba que el fondo fuera como el tipico mantel de cuadros con rojo y blanco( los colores que has llamado tomate y papel), podrias hacerlo
+- **Qué hizo:** Actualizó el muestrario: el fondo es ahora un mantel de cuadros tomate y papel, hecho con dos degradados de rayas semitransparentes que al cruzarse dan el rojo oscuro, y la app va encima en una hoja crema para que el texto no quede nunca sobre los cuadros. En oscuro, los cuadros más apagados sobre `cafe`. Propuso hacerlo en Tailwind con `@utility mantel` / `mantel-noche` y un token para el tamaño del cuadro. Lo apuntó en la dirección visual del `CLAUDE.md`, junto con los dos tonos ajustados por contraste.
+- **Archivos tocados:** `CLAUDE.md`, `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Le pedí cambiar el fondo liso por un mantel de cuadros rojo y blanco. **Candidato para la autopsia** (decisión de diseño mía).
+
+---
+
+## 16. Título de madera (claro) y de pizarra (oscuro)
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > me mola y ahora puedes hacer que el texto del titulo (recipebox sea como de madera o similar en la version clara y de pizzara en la oscura?)
+- **Qué hizo:** Calculó primero el contraste de los colores de la madera sobre papel y de la tiza sobre la pizarra (todos por encima de 3:1, el mínimo para texto grande). Actualizó el muestrario. En claro, el título son letras de madera: una veta de anillos marrones recortada a la forma de las letras con `background-clip: text` y una sombra clara para que parezcan talladas. En oscuro, el título va escrito con tiza en una pizarra verde con marco de madera, con «Box» en tiza color tomate. Añadió un fallback para el modo de colores forzados. Interpretó «de pizarra» como tiza sobre pizarra: un texto de color pizarra sobre el fondo oscuro no se leería. Lo apuntó en la dirección visual del `CLAUDE.md`.
+- **Archivos tocados:** `CLAUDE.md`, `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Idea mía: título de madera en claro y de pizarra en oscuro. Otro candidato para la autopsia.
+
+---
+
+## 17. Pizarra de emplatado en vez de pizarra de colegio
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > el del tema oscuro parece pizarra de colegio, yo quiero la tipica pizarra que se usa como emplatado
+- **Qué hizo:** Cambió la pizarra del título en oscuro: quitó la pizarra verde con marco de madera y puso una pizarra de emplatado, de piedra gris carbón `#2F3133`, sin marco. Los bordes son irregulares, como cortados a mano (`clip-path: polygon`), con vetas finas de las capas de la piedra (degradados de rayas casi transparentes) y una sombra que la apoya en la mesa. La sombra va en un envoltorio con `filter: drop-shadow`, porque el `clip-path` la recortaría. La tiza no cambia. Comprobó otra vez el contraste: la tiza más tenue da 5.7:1 sobre la zona más clara. Actualizó el muestrario y el `CLAUDE.md`.
+- **Archivos tocados:** `CLAUDE.md`, `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Le corregí la pizarra: la IA hizo una de colegio (verde con marco) y yo quería una de emplatado.
+
+---
+
+## 18. Marco de madera en el título del tema claro
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vale, mejr, ahora haz que el del tema claro tmb tenga un marquito y q este sea de madera como si fuera el de una tienda de una abuelita
+- **Qué hizo:** Convirtió el título del tema claro en un cartel de tienda antigua: un marco de madera con moldura (degradado de vetas y brillos y sombras interiores), cuatro clavitos de latón en las esquinas (cuatro `radial-gradient` colocados en cada esquina) y, dentro, un panel pintado crema tostado con las letras de madera. Como las letras ya no van sobre el papel, comprobó otra vez el contraste: la veta más clara da 3.5:1 en el borde más tostado del panel (mínimo 3:1). Actualizó el muestrario y el `CLAUDE.md`, donde las utilidades pasan a ser `cartel dark:pizarra`.
+- **Archivos tocados:** `CLAUDE.md`, `PROMPTS.md` (el muestrario está fuera del repo).
+- **Cambios / rechazos:** Idea mía: el marco de madera de cartel de tienda en el tema claro.
+
+---
+
+## 19. Paso 4: llevar el diseño a la app real
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > vale, ahora si, pon los cambios en la web real no solo en la de testing
+- **Qué hizo:** Hizo el paso 4 y empezó el 5 con la «carcasa» de la app:
+  - `src/index.css`: `@theme` con todos los tokens (colores de los dos temas, madera, latón, pizarra, tiza, fuentes, radios, sombras y el tamaño del cuadro) y nueve utilidades propias con `@utility` (`mantel`, `mantel-noche`, `cartel-marco`, `cartel-panel`, `pizarra-sombra`, `pizarra`, `texto-madera`, `texto-tiza`, `texto-tiza-tomate`), con versión para alto contraste en las de texto. Las variables de la M4 ahora apuntan a los tokens nuevos, para que los componentes aún sin migrar ya salgan con la paleta nueva. Quitó las reglas base que ya hace el preflight de Tailwind.
+  - `index.html`: carga Fraunces y DM Sans de Google Fonts; el `<body>` lleva `mantel dark:mantel-noche font-body …`.
+  - `src/App.jsx`: la app es una hoja de papel con márgenes que dejan ver el mantel; la cabecera es la portada, con el título en `cartel-marco dark:pizarra-sombra` > `cartel-panel dark:pizarra` > `texto-madera dark:texto-tiza`, y la frase pasa a «Recipes from around the world, one search away.».
+  - `src/App.css`: borró las reglas de `.app`, `header`, `h1` y `.subtitulo`. Explicó que el CSS de la M4 no está en ninguna `@layer` y por eso gana a las utilidades de Tailwind: hay que borrar cada regla al migrar su elemento.
+  - Comprobó que `npm run lint` y `npm run build` pasan, que el CSS generado tiene los tokens y las variantes `dark:` con `:where([data-tema=oscuro] …)`, y que no hay `tailwind.config.js` ni `postcss.config.js`. No pudo verlo en el navegador.
+- **Archivos tocados:** `src/index.css`, `index.html`, `src/App.jsx`, `src/App.css`, `CLAUDE.md` (progreso), `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 20. Cuadros del mantel el doble de grandes
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > puedes hacer los cuadrados el doble de grande, da mareo como esta ahora
+- **Qué hizo:** Cambió el token `--spacing-cuadro` de `2.75rem` (44px) a `5.5rem` (88px). Como las dos utilidades del mantel (`mantel` y `mantel-noche`) leen ese token, cambian las dos a la vez sin tocar nada más. Lo actualizó en el `CLAUDE.md`.
+- **Archivos tocados:** `src/index.css`, `CLAUDE.md`, `PROMPTS.md`.
+- **Cambios / rechazos:** Le pedí cuadros más grandes porque con 44px mareaba.
+
+---
+
+## 21. Mensaje de commit y qué es el paso 5
+- **Fecha:** 2026-11-30
+- **Prompt:**
+  > perfecto, dame un tentode comit y dime cual es el paso 5
+- **Qué hizo:** Miró qué había sin commitear (el paso 4 y las entradas 14–21 del registro) y propuso el mensaje de commit, separado en resumen y descripción para GitHub Desktop: en el commit anterior el cuerpo se había pegado en la línea del título. Explicó el paso 5 (migrar los componentes a Tailwind uno a uno) y el orden propuesto.
+- **Archivos tocados:** `PROMPTS.md`.
+- **Cambios / rechazos:** Ninguno.
+
+---

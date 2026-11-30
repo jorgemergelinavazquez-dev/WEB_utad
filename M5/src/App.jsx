@@ -87,11 +87,23 @@ function App() {
   else if (esBusqueda) mensajeVacio = `No recipes found for "${peticion.texto}". Try another word.`;
 
   return (
-    <div className="app">
-      <header>
+    // La app es una hoja de cuaderno sobre el mantel: deja ver el mantel alrededor
+    // (más margen al crecer) y a partir de xl se centra con un ancho máximo.
+    <div className="mx-3 my-4 max-w-6xl rounded-ficha bg-papel px-4 pt-6 pb-12 shadow-hoja sm:mx-6 sm:my-8 sm:px-8 xl:mx-auto dark:bg-cafe">
+      {/* Portada (hero): cartel con el nombre, frase y buscador como llamada a la acción */}
+      <header className="relative mb-6 flex flex-col items-center gap-5 text-center">
         <BotonTema tema={tema} onAlternar={alternarTema} />
-        <h1>Recipe Box</h1>
-        <p className="subtitulo">Async Odyssey, now in React</p>
+        {/* De día, cartel de madera de tienda; de noche, pizarra de emplatado */}
+        <div className="cartel-marco dark:pizarra-sombra">
+          <div className="cartel-panel dark:pizarra">
+            <h1 className="font-display text-5xl leading-tight font-bold tracking-tight texto-madera sm:text-6xl dark:font-semibold dark:texto-tiza">
+              Recipe <em className="font-medium dark:texto-tiza-tomate">Box</em>
+            </h1>
+          </div>
+        </div>
+        <p className="max-w-prose text-lg text-tinta-suave dark:text-crema-suave">
+          Recipes from around the world, one search away.
+        </p>
         <Buscador onBuscar={buscar} onSorpresa={sorprender} />
       </header>
 

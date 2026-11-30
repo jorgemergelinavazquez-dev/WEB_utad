@@ -1,16 +1,6 @@
-.app {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
-}
+/* .app, header, h1 y .subtitulo ya están migrados a Tailwind (App.jsx) */
 
 /* Cabecera y buscador */
-header {
-  position: relative;
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
 .boton-tema {
   position: absolute;
   top: 0;
@@ -31,18 +21,6 @@ header {
     position: static;
     margin-bottom: 1rem;
   }
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(2rem, 5vw, 3rem);
-  color: var(--texto);
-  letter-spacing: -0.02em;
-}
-
-.subtitulo {
-  margin: 0.25rem 0 1.25rem;
-  color: var(--texto-suave);
 }
 
 .buscador {
