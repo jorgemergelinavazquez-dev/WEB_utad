@@ -269,6 +269,38 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 9. Paso 6: not-found.tsx y error.tsx raíz, probados con TheMealDB «caído»
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 6
+- **Qué hizo:**
+  - **Documentación primero:** leyó `error.md` de Next 16.5. **`error.tsx` recibe `retry()`**, estable desde la 16.3, que vuelve a pedir los datos al servidor y a pintar el segmento. `reset()` sigue existiendo, pero solo vuelve a pintar sin pedir nada, y no arreglaría un fallo de TheMealDB. También aprendió que, en producción, Next cambia el mensaje de los errores del servidor por uno genérico y deja un `digest` para los logs.
+  - **`src/app/error.tsx`** (`'use client'`, obligatorio):
+    - «Something burnt in the kitchen», con «Try again» (`retry`) y «Back to the start».
+    - El código de error (`digest`), y el mensaje real solo en desarrollo.
+    - `console.error` en un efecto y `role="alert"`.
+    - Un `<title>` propio, porque un Client Component no puede exportar `metadata` y, si el error viene de `generateMetadata`, la pestaña se quedaba sin título.
+  - **`src/app/not-found.tsx`:** «This page isn’t on the menu», con `metadata` (título «Page not found») y enlaces a las recetas y a la portada.
+  - **Pruebas en `npm start`:** con la URL buena, con una `MEALDB_URL` que devuelve HTTP 404 y con otra que no responde (`127.0.0.1:9`, como sin red). Con `curl` y Chrome sin ventana:
+    - Con TheMealDB caído, el detalle devuelve 500 y la página de error se ve **dentro del layout**: cabecera, tema y navegación siguen.
+    - «Try again» vuelve a pedir y, como la URL sigue rota, vuelve a fallar sin romper nada.
+    - La portada (estática) sigue funcionando.
+    - Las URL inexistentes dan 404 con el 404 propio.
+  - **Bug encontrado y arreglado, con test de regresión:** con TheMealDB caído, `/recetas/abc` daba **500 en vez de 404**. El layout de `/recetas` (de la entrada 7) hacía `await pedirCatalogo()` para la frase «791 recipes from 37 cuisines», así que el detalle y su 404 dependían de descargar el catálogo entero. Además, ese `await` hacía inútil el esqueleto de `loading.tsx` en la primera carga.
+    - La frase pasa a `ResumenCatalogo` (Server Component async), que el layout pinta dentro de `<Suspense>` (llega por streaming) y que, si el catálogo falla, no pinta nada (`try/catch` con `unstable_rethrow`).
+    - Test en `src/components/ResumenCatalogo.test.ts`: se llama al Server Component como función, con `pedirCatalogo` simulado. Con una mutación que quita el `try/catch` sale en rojo; con el arreglo, en verde.
+    - Después del arreglo, con TheMealDB caído, `/recetas/abc` da 404; con la API buena, todos los códigos del paso 5 siguen igual (el `<Suspense>` del layout no estropea el 404).
+  - **Consecuencia que se explicará en el README:** con TheMealDB caído, el listado responde **200** con la página de error, porque el esqueleto de `loading.tsx` ya ha empezado a enviarse cuando llega el fallo. Es lo mismo que el 404 de la trampa 3. El detalle, que no se envía en streaming, sí da 500.
+  - Lint, `tsc`, 40 tests y build pasan.
+- **Archivos tocados:** `src/app/error.tsx`, `src/app/not-found.tsx`, `src/components/ResumenCatalogo.tsx` y `src/components/ResumenCatalogo.test.ts` (nuevos), `src/app/recetas/layout.tsx`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - **El layout que esperaba al catálogo (entrada 7)** hacía que, con TheMealDB caído, un slug sin id diera 500 y no 404, cuando el `CLAUDE.md` pide `notFound()` sin preguntar nada a TheMealDB. Lo detectaron las pruebas con `curl` y la `MEALDB_URL` rota, y quedó un test de regresión.
+  - Faltaba el título de la pestaña en la página de error del detalle. Lo vio la IA en la prueba con el navegador.
+  - En las comprobaciones, las expresiones regulares de la IA sobre el HTML fallaban porque React mete comentarios (`<!-- -->`) entre números y texto. Se comprobó con el navegador.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
