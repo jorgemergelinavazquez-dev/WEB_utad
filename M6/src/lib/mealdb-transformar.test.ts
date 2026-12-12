@@ -40,6 +40,17 @@ describe('transformarRecetas', () => {
   });
 });
 
+describe('transformarRecetas con datos incompletos', () => {
+  // Algunas recetas de TheMealDB llegan sin país (o con espacios) o sin instrucciones.
+  it('sin país queda origen null (no un texto vacío) y sin instrucciones queda un texto vacío', () => {
+    const [sinNada] = transformarRecetas([meal({ strArea: null, strInstructions: null })]);
+    const [conEspacios] = transformarRecetas([meal({ strArea: '   ' })]);
+    expect(sinNada.origen).toBeNull();
+    expect(sinNada.instrucciones).toBe('');
+    expect(conEspacios.origen).toBeNull();
+  });
+});
+
 describe('extraerIngredientes', () => {
   it('de los 20 pares se queda solo con los que tienen ingrediente', () => {
     // TheMealDB rellena los huecos con "", con espacios o con null, según la receta.

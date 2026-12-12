@@ -6,7 +6,9 @@ import {
   esVegana,
   esVegetariana,
   estaApagada,
+  estaElegida,
   filtrarRecetas,
+  hayFiltros,
   leerFiltros,
   POR_PAGINA,
 } from './filtros';
@@ -44,9 +46,20 @@ describe('leerFiltros', () => {
     expect(leerFiltros({ ingrediente: ['pork', 'pasta'], dieta: 'vegetarian' }).ingredientes).toEqual(['pasta']);
   });
 
-  it('traduce las URL antiguas con ?categoria= al grupo que toca', () => {
+  it('traduce las URL antiguas con ?categoria= al grupo que toca, e ignora una categoría que no existe', () => {
     expect(leerFiltros({ categoria: 'Dessert' }).tipos).toEqual(['dessert']);
     expect(leerFiltros({ categoria: 'Vegan' }).dietas).toEqual(['vegan']);
+    expect(leerFiltros({ categoria: 'Vegetarian' }).dietas).toEqual(['vegetarian']);
+    expect(leerFiltros({ categoria: 'Beef' }).ingredientes).toEqual(['beef']);
+    expect(leerFiltros({ categoria: 'Inventada' })).toEqual(leerFiltros({}));
+  });
+
+  // ?mostrar= lo puede escribir cualquiera a mano: ni menos de una página ni un número absurdo.
+  it('«mostrar» va de 48 en 48, con un mínimo de una página y un tope de 1000', () => {
+    expect(leerFiltros({ mostrar: '96' }).mostrar).toBe(96);
+    expect(leerFiltros({ mostrar: '5' }).mostrar).toBe(POR_PAGINA);
+    expect(leerFiltros({ mostrar: '999999' }).mostrar).toBe(1000);
+    expect(leerFiltros({ mostrar: 'muchas' }).mostrar).toBe(POR_PAGINA);
   });
 });
 
@@ -60,6 +73,12 @@ describe('filtrarRecetas', () => {
 
   it('entre grupos se combinan: pasta Y vegetariana', () => {
     expect(filtrar({ ingrediente: 'pasta', dieta: 'vegetarian' })).toEqual(['Pesto Pasta']);
+  });
+
+  // Vegana es más estricta que vegetariana: sin lácteos ni huevo.
+  it('Vegan deja fuera lo que lleva lácteos o huevo aunque sea vegetariano', () => {
+    expect(filtrar({ dieta: 'vegetarian' })).toEqual(['Pesto Pasta', 'Chips', 'Crème Brûlée']);
+    expect(filtrar({ dieta: 'vegan' })).toEqual(['Chips']);
   });
 
   it('la búsqueda por nombre se combina con los filtros y no distingue tildes ni mayúsculas', () => {
@@ -115,6 +134,25 @@ describe('chapas: alternar y apagar', () => {
 
   it('aQuery deja fuera lo vacío para que la URL quede limpia', () => {
     expect(aQuery({ ...vacios, texto: 'pie', dietas: ['vegan'] })).toEqual({ q: 'pie', dieta: ['vegan'] });
+    expect(aQuery({ ...vacios, ingredientes: ['pasta'], tipos: ['side'], mostrar: 96 })).toEqual({
+      ingrediente: ['pasta'],
+      tipo: ['side'],
+      mostrar: '96',
+    });
     expect(aQuery(vacios)).toEqual({});
+  });
+
+  // Decide si se enseña «Clear filters»: la búsqueda también cuenta como filtro.
+  it('hayFiltros cuenta la búsqueda y cualquier chapa, pero no «mostrar»', () => {
+    expect(hayFiltros(vacios)).toBe(false);
+    expect(hayFiltros({ ...vacios, mostrar: 96 })).toBe(false);
+    expect(hayFiltros({ ...vacios, texto: 'pie' })).toBe(true);
+    expect(hayFiltros({ ...vacios, tipos: ['side'] })).toBe(true);
+  });
+
+  it('estaElegida mira el grupo que toca', () => {
+    const filtros = { ...vacios, tipos: ['side'] };
+    expect(estaElegida(filtros, 'tipo', 'side')).toBe(true);
+    expect(estaElegida(filtros, 'ingrediente', 'side')).toBe(false);
   });
 });

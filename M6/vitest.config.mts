@@ -13,5 +13,17 @@ export default defineConfig({
     // Los tests de Route Handlers lo cambian a 'node' con un comentario arriba del archivo.
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
+    // npm run test:coverage → qué líneas de src/ no ejecuta ningún test.
+    // Sirve para encontrar agujeros, no como nota: ejecutar no es comprobar (U7 §11).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['**/*.test.*'],
+      reporter: ['text'],
+      // Todo src/ está al 100 %: si un cambio deja código sin ejecutar por ningún
+      // test, `npm run test:coverage` falla. Ojo: es un detector de agujeros, no un
+      // certificado (U7 §11); cada test se comprobó además con mutaciones.
+      thresholds: { statements: 100, branches: 100, functions: 100, lines: 100 },
+    },
   },
 });

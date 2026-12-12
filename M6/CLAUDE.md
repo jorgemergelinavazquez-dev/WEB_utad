@@ -185,9 +185,7 @@ Los apuntes son de Next.js **16.2**; el proyecto usa **16.5.1**. Diferencias y p
 - **Tests** (U7):
   - **Limpieza entre tests:** RTL «limpia automáticamente tras cada test» **solo con `globals: true`**; aquí se hace con `afterEach(cleanup)` en `vitest.setup.ts` (lo destapó un test en rojo, entrada 12).
   - **Regresiones:** `mealdb.test.ts` siguió la liturgia completa (rojo → arreglo → verde). `ResumenCatalogo.test.ts` se escribió después del arreglo y se comprobó con una mutación (quitando el `try/catch` sale rojo). Contarlo así en el README.
-  - **Pendiente para el paso 12:**
-    - Cobertura con `@vitest/coverage-v8` (`npx vitest run --coverage`) para enseñar qué líneas quedan sin cubrir, recordando que la cobertura detecta agujeros pero no certifica calidad.
-    - Test de `FormularioReceta` (ejercicio 9 de la U7): `getByLabelText`, `findByText` al enviar vacío, `vi.stubGlobal('fetch')` + `vi.unstubAllGlobals()`, y `wrapper` con un `QueryClient` nuevo por test y `retry: false`.
+  - **Hecho en el paso 12:** cobertura con `@vitest/coverage-v8` (`npm run test:coverage`), usada para encontrar agujeros y no como nota; y test de `FormularioReceta` como el ejercicio 9 de la U7 (`getByLabelText`, `findByText`, `vi.stubGlobal('fetch')` + `vi.unstubAllGlobals()`, `wrapper` con un `QueryClient` nuevo por test y `retry: false`).
   - **CI:** GitHub Actions (U7 §11) iría en `.github/` en la raíz del repo, fuera de `M6/`: no se hace salvo que Jorge lo pida.
   - **Prácticas que ya se cumplen:** queries por rol y etiqueta (sin `data-testid`), `user-event` y no `fireEvent`, `findBy` para lo asíncrono, se simulan las fronteras (`fetch`, `server-only`) y nunca lo que se prueba, y los casos límite van en sus tests.
 
@@ -232,7 +230,27 @@ El almacén de «My recipes» vive en la memoria del proceso del servidor. En lo
     - Consola limpia en Chrome.
     - **Limitación de memoria demostrada:** un `POST` dio 201 a las 23:11:21 y después el `GET` de esa receta dio 404 diez veces seguidas (contestaba otra instancia). Ya está escrita en «Limitaciones» del README.
     - Cada push a `M6` vuelve a desplegar solo.
-12. ⬜ **Tests** (sección «Tests»).
+12. ✅ **Tests** (sección «Tests»). Hecho el 2026-12-12 (entradas 16 y 17 de `PROMPTS.md`).
+    - **Ahora: 147 tests en 23 archivos y 100 % de cobertura** en sentencias, ramas, funciones y líneas de **todo** `src/` (43 archivos, **sin excluir nada**), con `coverage.thresholds` al 100 en `vitest.config.mts`: `npm run test:coverage` falla si algo queda sin probar.
+    - **Recorrido:** primero 64 tests y 72 % (entrada 16). Jorge preguntó por qué no llegaba al 100 % (entrada 17); el diagnóstico encontró tres causas y se resolvieron las tres:
+      1. Páginas de `app/`: las `async` se llaman como funciones y se pinta lo que devuelven; `notFound()` y los `redirect` se comprueban por su `digest` (`NEXT_HTTP_ERROR_FALLBACK;404`, `NEXT_REDIRECT;replace;<url>;308;`); el layout raíz con `renderToStaticMarkup`.
+      2. Componentes con lógica sin test.
+      3. Casos que faltaban.
+    - **Solo se simulan las fronteras:** `@/lib/mealdb` (TheMealDB), `fetch`, `localStorage`, `matchMedia`, `usePathname`, `next/font/google` (necesita compilar con Next) y `server-only`. `next/link` funciona en jsdom sin simularlo.
+    - **Mutaciones:** cuatro a la vez (`EnlaceNav` con prefijo, dieta que no quita carnes, tema que no se reaplica, 307 en vez de 308); cada una la cazó su test.
+    - **Duración:** ~19 s (sobre todo los tests del formulario, que escriben tecla a tecla con user-event).
+    - **Ojo:** `next build` comprueba los tipos también de los tests; un error de tipos en un test rompe el despliegue (pasó y se arregló antes del commit).
+    - **Inventario para el README:**
+      - `slug`, `mealdb-transformar`, `receta` (esquema que acepta su propia salida, rechaza `javascript:`, regla vegana).
+      - `filtros` (suma dentro del grupo, combinación entre grupos, dieta por ingredientes, apagar carnes).
+      - `mealdb` (**regresión** `DynamicServerError`; sin red, HTTP 500, sin `MEALDB_URL`; `pedirCatalogo` con 36 iniciales, repetidas y orden).
+      - `route.test` (todos los códigos del API).
+      - `ResumenCatalogo` (**regresión** del 500 en vez de 404).
+      - `BotonFavorito` (`aria-pressed`, `localStorage`, dos botones sincronizados).
+      - `FormularioReceta` (enviar vacío → errores con foco y sin `fetch`; válido → `POST` con los datos limpios por Zod; 400 del servidor → error en su campo).
+      - `mis-recetas-api` (descarta las recetas corruptas, el bonus de la M4).
+      - `ListaMisRecetas` (confirmación de borrar con foco y Escape; «Yes, delete» → `DELETE` y desaparece).
+    - **Mutaciones comprobadas:** cada test nuevo se puso en rojo rompiendo a propósito el código que protege.
 13. ⬜ **Cierre:** README completo, `npm run lint`, `npm run build` y `npm run test:run` sin errores, comprobar el 404 de verdad en `npm start`, repo limpio y al menos 5 commits con sentido.
 
 ## Notas de trabajo

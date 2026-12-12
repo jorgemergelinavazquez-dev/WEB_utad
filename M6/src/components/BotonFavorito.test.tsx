@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLAVE_FAVORITAS, parsearFavoritas } from '@/lib/favoritas';
 import type { RecetaResumen } from '@/lib/mealdb-transformar';
 import { BotonFavorito } from './BotonFavorito';
@@ -17,6 +18,9 @@ const guardadas = () => parsearFavoritas(localStorage.getItem(CLAVE_FAVORITAS) ?
 
 beforeEach(() => {
   localStorage.clear();
+});
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('BotonFavorito', () => {
@@ -50,6 +54,28 @@ describe('BotonFavorito', () => {
     await usuario.click(detalle);
     expect(ficha).toHaveAttribute('aria-pressed', 'true');
     expect(detalle).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  // Modo incógnito estricto o almacenamiento lleno: la app no se rompe.
+  it('si el navegador no deja leer ni guardar, el botón funciona sin romper y no marca nada', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('denied', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    const usuario = userEvent.setup();
+    render(<BotonFavorito receta={teriyaki} />);
+    const boton = screen.getByRole('button');
+
+    await usuario.click(boton);
+    expect(boton).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  // Antes de hidratar el servidor no sabe si es favorita: el botón ocupa su sitio, pero no se ve.
+  it('en el HTML del servidor el botón sale invisible (no una ☆ que luego cambie a ★)', () => {
+    expect(renderToString(<BotonFavorito receta={teriyaki} />)).toMatch(/class="[^"]*\binvisible\b/);
+    expect(renderToString(<BotonFavorito receta={teriyaki} variante="detalle" />)).toMatch(/class="[^"]*\binvisible\b/);
   });
 
   it('respeta lo que ya había guardado (por ejemplo, de la M5)', () => {

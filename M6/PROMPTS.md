@@ -508,6 +508,71 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 16. Paso 12: tests que faltaban y cobertura
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 12
+- **Qué hizo:**
+  - **Punto de partida:** había 53 tests en 8 archivos (los 4 puntos de «Tests» del `CLAUDE.md` ya estaban). Faltaba lo anotado al revisar los apuntes: el test del formulario y la cobertura.
+  - **`FormularioReceta.test.tsx`** (ejercicio 9 de la U7): `wrapper` con un `QueryClient` nuevo por test y `retry: false`; campos por etiqueta (`getByLabelText`), radios y casillas por rol, `user-event`, y `fetch` simulado con `vi.stubGlobal` y `vi.unstubAllGlobals()` en `afterEach`. Tres casos:
+    - Enviar vacío → errores con `findByText`, `aria-invalid`, el foco en el primer campo y **ningún** `fetch`.
+    - Datos válidos → un único `POST /api/recetas` con los datos **ya limpios por Zod** (nombre recortado, números, ingredientes en array sin la línea vacía), el mensaje de éxito y el formulario vaciado.
+    - 400 de Zod del servidor → el error aparece debajo del campo `nombre`.
+  - **Cobertura:** instaló `@vitest/coverage-v8`, configuró `coverage` en `vitest.config.mts` y añadió el script `npm run test:coverage`. Primera medida: 58 % de líneas. La usó para **buscar agujeros que importan**, no para subir la cifra:
+    - Las páginas de `app/` son Server Components `async`, que React Testing Library no pinta, y ya estaban comprobadas con `curl` y el navegador.
+    - Los componentes que solo pintan no merecen test.
+    - Faltaban tres comportamientos reales, y se escribieron sus tests:
+      - `mis-recetas-api.test.ts`: descarta y cuenta las recetas que no cumplen el esquema (una como la corrupta del `db.json` de la M4); error si el API no devuelve una lista; sin red, el error lleva el original en `cause`; un 400 llega como `ErrorApi` con los campos.
+      - `mealdb.test.ts`: `pedirCatalogo` pide las 36 iniciales, aguanta las que no tienen recetas, quita repetidas y ordena; y sin `MEALDB_URL` avisa sin hacer la petición.
+      - `ListaMisRecetas.test.tsx`, con un «servidor» falso en memoria: la confirmación de borrar (foco en «Keep it», Escape cancela sin `DELETE` y devuelve el foco) y «Yes, delete» manda el `DELETE` y la receta desaparece al volver a pedir la lista.
+  - **Mutaciones:** cada test nuevo se puso en rojo rompiendo a propósito el código que protege (no colocar los errores del servidor con `setError`, aceptar recetas sin validar, no ordenar el catálogo) y después se restauró. `git diff` confirmó que no quedó rastro.
+  - **Resultado:** 64 tests en 11 archivos en verde; cobertura del 72 % en total y del 92 % en `lib/`. Lint, `tsc` y build pasan.
+- **Archivos tocados:** `src/components/FormularioReceta.test.tsx`, `src/components/ListaMisRecetas.test.tsx` y `src/lib/mis-recetas-api.test.ts` (nuevos), `src/lib/mealdb.test.ts`, `vitest.config.mts`, `package.json`, `package-lock.json`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:** Ninguno en este paso. Todos los tests nuevos pasaron a la primera, y por eso se comprobó con mutaciones que de verdad pueden fallar.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 17. ¿Por qué no llega al 100 %? Diagnóstico y cobertura total
+- **Fecha:** 2026-12-12
+- **Prompts:**
+  > porque no ha subido hasta el 100%, vamos a vre un plan para atajarlo
+
+  (respuesta a la pregunta de la IA sobre cómo atacarlo: «100 % de la lógica»)
+
+  > vale, pues vamos con la logica, pero quiero q antes de no hacer nada analizes porque ha fallado y diguas las posibles solucione
+
+  > vale, hacer los tres es factible? si no es factible explica porque en el readmi y haz el resto
+- **Qué hizo:**
+  - **Primero me avisó de lo que dice la U7:** perseguir el 100 % produce tests huecos; se evalúa qué casos se eligen y por qué. Me dio tres opciones (100 % real probando también las páginas, 100 % de la lógica midiendo solo eso, o dejarlo en 72 % y explicarlo) y elegí la de la lógica.
+  - **Diagnóstico línea a línea, en modo plan y sin tocar nada:** tres causas, cada una con sus soluciones.
+    1. Se medía código que no es lógica: las páginas de `app/` (Server Components) y componentes que solo pintan.
+    2. Había componentes con lógica sin ningún test: `BotonTema`, `EnlaceNav`, `PanelFiltros`, `ListaFavoritas`, `ContadorFavoritas`, `Buscador` y `error.tsx`.
+    3. Faltaban casos concretos: `pedirReceta`, JSON roto, `localStorage` bloqueado, la regla «Beef no puede ser vegetariana», el `GET` de una receta que sí existe, «Clear form»…
+  - **Al preguntarle si las tres eran factibles**, respondió que sí: las páginas `async` se pueden llamar como funciones, como ya se hacía con `ResumenCatalogo`. Lo hizo todo y no hizo falta excluir nada ni justificar nada en el README.
+  - **Comprobación previa:** `next/link` funciona en jsdom sin el router de Next (probado con `PanelFiltros`).
+  - **Causa 3:** se ampliaron 9 archivos de test y se creó `tema.test.ts`, que ejecuta de verdad el texto del script anti-parpadeo y comprueba que pone el mismo tema que `leerTemaPreferido`.
+  - **Causa 2:** nuevos `BotonTema`, `EnlaceNav` (con `usePathname` simulado), `PanelFiltros`, `Buscador` (`toHaveFormValues`), `ListaFavoritas` (con contador, ficha y el HTML del servidor con «Loading…») y `error.tsx` (`retry`, `digest`, `<title>`, mensaje solo en desarrollo).
+  - **Causa 1:** tests de las páginas.
+    - El listado: filtros combinados, mensajes vacíos, «Show more» y `generateMetadata`.
+    - El detalle: render, 308, 404 sin pedir nada a TheMealDB y metadatos.
+    - La aleatoria: 307 y error.
+    - El layout raíz, con `renderToStaticMarkup` y `next/font` simulado.
+    - Portada, 404, `loading`, layout de `/recetas`, `/favoritas` y `/mis-recetas` con su layout.
+  - **Últimas 6 ramas:** el buscador conservando la dieta, el filtro Vegan, un fallo de red al guardar, las reglas entre campos visibles en el formulario, «Updating…» al volver a pedir la lista y el aviso en singular.
+  - **Umbral al 100 %** en `vitest.config.mts`.
+  - **Mutaciones:** cuatro a la vez, y cada una la cazó su test. `git status` confirma que el código de la app no cambió.
+  - **Resultado:** **147 tests en 23 archivos y 100 % en sentencias, ramas, funciones y líneas de todo `src/`.** Lint, `tsc` y build pasan.
+- **Archivos tocados:** `vitest.config.mts`; tests ampliados (`mealdb`, `mis-recetas-api`, `filtros`, `mealdb-transformar`, `receta`, `route`, `BotonFavorito`, `FormularioReceta`, `ListaMisRecetas`); tests nuevos (`tema`, `BotonTema`, `EnlaceNav`, `PanelFiltros`, `Buscador`, `ListaFavoritas`, `app/error`, `app/layout`, `app/paginas-estaticas`, `(listado)/page`, `[slug]/page`, `aleatoria/page`); `CLAUDE.md` y `PROMPTS.md`. Ningún archivo de la app.
+- **Errores de la IA y cómo se detectaron:**
+  - **Una aserción hueca:** «sin foto no hay imagen» buscaba `getByRole('img')`, pero una `<img alt="">` tiene el rol `presentation`, así que habría pasado igual con foto. Lo vio la IA cuando su test hermano falló al no encontrar la imagen, y se cambió por buscar la etiqueta `<img>`.
+  - **Un error de tipos en un test (`never[]`) que rompía `next build`**, porque el build comprueba los tipos también de los tests: habría roto el despliegue en Vercel. Lo detectó `tsc` antes del commit.
+  - **Tres fallos de los propios tests mientras se escribían:** `getByText` con el texto partido por el contador, una expresión regular que dependía del orden de los atributos del HTML, y jest-dom con elementos de un documento creado con `DOMParser`. Se vieron en rojo y se corrigieron.
+  - **La suite tarda ~19 s**, por encima de los 15 s que la IA se había puesto como objetivo en el plan; sobre todo por los tests del formulario, que escriben tecla a tecla.
+- **Cambios / rechazos:** Elegí «100 % de la lógica» y después pedí intentar las tres causas si era factible; lo fue.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
@@ -515,3 +580,4 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 - **El botón del tema que volvía al estado inicial (entrada 3).** La IA dio por aceptable que el botón mostrara el texto del tema claro hasta que React hidratara. Yo vi en el navegador que, en oscuro, el botón cambiaba al recargar y al cambiar de pestaña. La IA lo había hecho con `useSyncExternalStore` y un valor fijo «claro» para el servidor; la alternativa descartada era dejarlo así porque «solo dura un instante». La solución fue pintar las dos etiquetas y que el CSS (`dark:`) enseñe la correcta, porque el `data-tema` ya está puesto antes de pintar. Enseña la frontera servidor/cliente: el servidor no conoce `localStorage`, así que lo que dependa de él no puede estar en el HTML del servidor salvo que lo resuelva el CSS o un script antes de pintar. Además, le pedí que el botón muestre el modo que tengo puesto y no el siguiente.
 - **Cómo se combinan los filtros (entrada 7).** Probando la web vi que solo podía filtrar por una categoría. La IA comprobó que en TheMealDB cada receta tiene una sola categoría y me propuso descargar el catálogo completo y exigir **todos** los ingredientes elegidos («pasta Y cerdo» = 3 recetas). Lo cambié: dentro de Ingredients quiero que **sumen** («pasta O cerdo»), porque al elegir dos ingredientes busco ideas de cualquiera de los dos. Entre grupos sí se combinan (pasta + vegetariano). Además, al elegir una dieta las carnes quedan apagadas en lugar de desaparecer. La alternativa descartada era la opción simple por categoría, que no permitía combinar dieta con ingrediente ni con tipo de comida.
 - **El build roto por un `try/catch` (entrada 6).** El `pedirJSON` del paso 4 capturaba cualquier error del `fetch`, incluida la señal interna con la que Next marca una ruta como dinámica, y `npm run build` fallaba. Primero se escribió el test que lo reproducía (en rojo) y después se arregló con `unstable_rethrow` (verde). Es el test de regresión del proyecto.
+- **El 100 % de cobertura (entrada 17).** Pregunté por qué no llegaba al 100 %. La IA me advirtió, con la U7 delante, de que perseguir la cifra produce tests huecos. Antes de hacer nada le pedí que analizara por qué fallaba y qué soluciones había, y luego que intentara las tres causas si era factible. Se llegó al 100 % sin excluir nada, pero con dos garantías para que no fuera un número vacío: cada test tenía que proteger un comportamiento, y se comprobó con mutaciones que fallaban si se rompía el código. Por el camino apareció justo el peligro del que avisa la U7: una aserción hueca («no hay imagen» buscando un rol que esa imagen nunca tiene) que pasaba siempre. La alternativa descartada era quitar código de la medición para llegar al 100 % solo en apariencia.

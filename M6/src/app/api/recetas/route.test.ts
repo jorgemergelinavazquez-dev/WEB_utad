@@ -86,6 +86,14 @@ describe('POST /api/recetas', () => {
 });
 
 describe('GET y DELETE /api/recetas/[id]', () => {
+  it('200 con la receta si existe, también sin el email', async () => {
+    const respuesta = await leer(new Request('http://localhost'), contexto('tortilla-de-patatas'));
+    expect(respuesta.status).toBe(200);
+    const receta = await respuesta.json();
+    expect(receta).toMatchObject({ id: 'tortilla-de-patatas', nombre: 'Tortilla de patatas' });
+    expect(receta).not.toHaveProperty('email');
+  });
+
   it('404 si el id no existe', async () => {
     const lectura = await leer(new Request('http://localhost'), contexto('no-existe'));
     const borrado = await borrar(new Request('http://localhost'), contexto('no-existe'));
