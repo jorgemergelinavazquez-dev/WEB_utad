@@ -104,6 +104,34 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 4. Paso 3: lógica pura, esquemas Zod en TypeScript y primeros tests
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 3
+- **Qué hizo:**
+  - **Dependencias:** instaló `zod` y las de los tests (`vitest` 5, `@vitejs/plugin-react`, `jsdom`, Testing Library). Vitest 5 exige `@types/node` 22 o superior y la plantilla traía la 20, así que la subió a `^22` en lugar de forzar la instalación con `--force` o `--legacy-peer-deps`. `@types/node` son solo los tipos de Node; la app corre en Node 26 en local y 22 o superior en Vercel.
+  - **`src/lib/slug.ts`:** `crearSlug(id, nombre)` (minúsculas, sin tildes con `normalize('NFD')`, todo lo que no sea letra o número pasa a un guion, sin guiones repetidos ni en los extremos; si el nombre se queda vacío, solo el id) e `idDesdeSlug(slug)` (dígitos del principio seguidos de un guion o del final; si no, `null`).
+  - **`src/lib/mealdb-transformar.ts`:** tipos del JSON de TheMealDB y de la app, más `extraerIngredientes` y `transformarRecetas`, que vienen de la M5. Añadió dos funciones que hacían falta para el paso 4:
+    - `transformarResumenes`: `filter.php?c=...` solo trae id, nombre y foto, sin categoría, así que `transformarRecetas` las habría descartado todas.
+    - `transformarCategorias`: para `list.php?c=list`.
+  - **`src/schemas/opciones.ts` y `receta.ts`:** los esquemas de la M5 pasados a TypeScript, con `as const` para que los tipos solo admitan los valores exactos. Hay un cambio de diseño en `ingredientes`, que ahora acepta el texto del `<textarea>` **o** un array: el formulario manda al API el resultado ya validado (con los ingredientes en array) y el servidor lo vuelve a validar con el mismo esquema. Sin ese cambio, el `POST` de una receta correcta habría dado 400. Exporta los tipos `RecetaFormulario`, `RecetaNueva` y `RecetaGuardada`.
+  - **Vitest:** `vitest.config.mts` (jsdom y archivo de setup con `jest-dom`) y los scripts `test` y `test:run`. Al principio usó el plugin `vite-tsconfig-paths`, como decía el `CLAUDE.md`, pero Vitest avisó de que Vite 8 ya resuelve el alias `@/` con `resolve.tsconfigPaths: true`. Quitó el plugin y puso un import con `@/` en un test para comprobar que el alias seguía funcionando.
+  - **Tests (23 en verde):**
+    - `slug.test.ts`: tildes y símbolos, guiones repetidos, nombre vacío, `idDesdeSlug` con slug normal, solo id, `"abc"`, `""`, `"-52772"` y `"52772abc"`, y que `idDesdeSlug(crearSlug(id, nombre))` devuelve el id.
+    - `mealdb-transformar.test.ts`: `meals: null` da `[]`; se descartan las recetas sin foto o sin categoría; de los 20 pares de ingredientes se filtran los vacíos (`""`, `null` o solo espacios); resúmenes con la categoría pedida; categorías sin vacíos ni repetidos.
+    - `receta.test.ts`: la conversión del formulario, que el esquema acepta su propia salida (lo que manda el cliente pasa en el servidor), que rechaza una imagen `javascript:` y que rechaza una receta vegana con huevo.
+  - **Prueba de mutación:** rompió a propósito `idDesdeSlug` para que no exigiera el guion tras el id. El test «letras pegadas al id» falló (`expected '52772' to be null`) y después restauró el código.
+  - **Comprobaciones:** `npm run lint`, `tsc --noEmit` y `npm run build` sin errores.
+- **Archivos tocados:** `package.json` y `package-lock.json` (zod, dependencias de tests, `@types/node` a la 22, scripts), `vitest.config.mts`, `vitest.setup.ts`, `src/lib/slug.ts`, `src/lib/slug.test.ts`, `src/lib/mealdb-transformar.ts`, `src/lib/mealdb-transformar.test.ts`, `src/schemas/opciones.ts`, `src/schemas/receta.ts` y `src/schemas/receta.test.ts` (todos nuevos salvo los dos primeros). También `CLAUDE.md` (paso 3 ✅ y configuración de Vitest actualizada) y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - Lanzó la instalación de Vitest sin mirar antes la compatibilidad con `@types/node` 20 y npm la rechazó (`ERESOLVE`). Se vio en la salida de npm y se arregló subiendo `@types/node`, sin forzar.
+  - Configuró Vitest con el plugin `vite-tsconfig-paths`, que ya sobraba con Vite 8. Lo avisó el propio Vitest al pasar los tests.
+  - En `transformarCategorias`, `filter(n => !!n)` no le indicaba a TypeScript que ya no quedaban `undefined`. Lo vio la IA leyendo su código antes de compilar y lo arregló con un predicado de tipo.
+  - El primer intento de la prueba de mutación lo hizo reescribiendo el archivo con PowerShell, que estropeó la codificación: la suite ni cargó («no tests») y no demostraba nada. Se vio en la salida de Vitest y se repitió con la herramienta de edición, y entonces el test falló por el motivo correcto.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia

@@ -63,7 +63,7 @@ Todo está en `M5/` (que ya incluye lo de la M4). Se copia y se **pasa a TypeScr
 ## Stack
 - **Next.js 16** (App Router, Turbopack), **React 19**, **TypeScript**, **Tailwind CSS v4** (CSS-first, sin `tailwind.config.*`), **ESLint** (el de la plantilla).
 - Zod 4, React Hook Form + `@hookform/resolvers`, `@tanstack/react-query` (solo en «My recipes»).
-- Tests: `vitest`, `@vitejs/plugin-react`, `vite-tsconfig-paths` (para el alias `@/`), `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/jest-dom`, `@testing-library/user-event`.
+- Tests: `vitest` (5), `@vitejs/plugin-react`, `resolve.tsconfigPaths: true` para el alias `@/` (Vite 8 lo hace solo; el plugin `vite-tsconfig-paths` se quitó en el paso 3 porque Vitest avisaba de que sobraba), `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/jest-dom`, `@testing-library/user-event`.
 - Node 20 o superior.
 
 ## Estructura de rutas (la idea; ajústala si hace falta y avísame)
@@ -168,7 +168,7 @@ M6/src/
 
 ## Tests (Unidad 7, puntos extra)
 **Mejor pocos y bien elegidos que muchos de relleno:** en la defensa me pueden preguntar por qué esos casos y qué bug cazaría cada uno. Cada test tiene que poder fallar si el código se rompe; nada de mockear lo que se está probando.
-- Configuración: `vitest.config.mts` con `plugins: [tsconfigPaths(), react()]`, `test.environment: 'jsdom'` y `setupFiles: ['./vitest.setup.ts']` (con `import '@testing-library/jest-dom/vitest'`). Scripts `"test": "vitest"` y `"test:run": "vitest run"`.
+- Configuración (hecha en el paso 3): `vitest.config.mts` con `plugins: [react()]`, `resolve: { tsconfigPaths: true }`, `test.environment: 'jsdom'` y `setupFiles: ['./vitest.setup.ts']` (con `import '@testing-library/jest-dom/vitest'`). Scripts `"test": "vitest"` y `"test:run": "vitest run"`.
 - Los tests van al lado de lo que prueban (`slug.ts` + `slug.test.ts`). Los de Route Handlers llevan arriba `// @vitest-environment node` (usan `Request` y `Response` de Node).
 - Lo que se prueba:
   1. **`src/lib/slug.test.ts`** (lógica pura y casos límite): tildes y símbolos (`"Crème Brûlée & Co!"`), guiones repetidos, nombre vacío; `idDesdeSlug` con slug normal, solo id, sin id (`"abc"`), vacío y `"-52772"`. Y que `idDesdeSlug(crearSlug(id, nombre)) === id`.
@@ -193,7 +193,7 @@ El almacén de «My recipes» vive en la memoria del proceso del servidor. En lo
 0. ✅ **Comprobar la rama** (creada desde el chat en GitHub Desktop; compruébalo igualmente). Antes de nada, `git branch --show-current` en la raíz del repo. Tiene que salir `M6`. Si sale `M5`, crea la rama desde ahí con `git switch -c M6` (los archivos nuevos de `M6/` vienen con ella, porque todavía no están en ningún commit). Si `git` no está instalado en la terminal, avísame y la creo yo en GitHub Desktop (New branch → `M6`, a partir de `M5`).
 1. ✅ **Crear el proyecto.** Mira antes `npx create-next-app@latest --help` y usa las opciones equivalentes a las de los apuntes: TypeScript sí, ESLint, React Compiler no, Tailwind sí, `src/` sí, App Router sí, **Cache Components no**, alias por defecto, npm, **sin git** (`--disable-git`) y sin instalar (`--skip-install`). Créalo en `C:\001Jorge\U-tad\3º AÑO\WEB\m6-base` (fuera del repo; ojo con las comillas por la «º», la «Ñ» y los espacios), copia su contenido a `M6/` **sin pisar** `CLAUDE.md`, `PROMPTS.md` ni `README.md`, pon `"name": "m6"` en `package.json`, haz `npm install` en `M6/` y borra `m6-base`. Revisa `next.config.ts` (trampa 1). Comprueba que `npm run dev`, `npm run lint` y `npm run build` funcionan con la página de ejemplo.
 2. ✅ **Base de diseño** (2026-12-12, entrada 2 de `PROMPTS.md`; `estilos.ts` adelantado del paso 3; nuevo Client Component `EnlaceNav` para marcar la pestaña actual con `usePathname`): `globals.css` con el `@theme` de la M5 y el modo oscuro; layout raíz con fuentes, script del tema, cabecera con `<Link>` y pie; `BotonTema`.
-3. ⬜ **Lógica pura y esquemas:** `src/lib/slug.ts`, `mealdb-transformar.ts`, `estilos.ts` y `src/schemas/` pasados a TypeScript. (Se puede adelantar aquí el test de `slug`.)
+3. ✅ **Lógica pura y esquemas** (2026-12-12, entrada 4 de `PROMPTS.md`): `src/lib/slug.ts`, `mealdb-transformar.ts` (más `transformarResumenes` para `filter.php`, que no trae categoría, y `transformarCategorias`), `estilos.ts` (ya del paso 2) y `src/schemas/` pasados a TypeScript. El campo `ingredientes` del esquema acepta texto **o** array, para que el servidor pueda volver a validar lo que manda el formulario. Vitest montado y adelantados los tests 1 y 2 de la sección «Tests», más `src/schemas/receta.test.ts` (23 tests en verde).
 4. ⬜ **TheMealDB en el servidor:** `src/lib/mealdb.ts` con su caché; portada; `recetas/layout.tsx` con las categorías; `(listado)/page.tsx` con `?q=` y `?categoria=`; `loading.tsx`; tarjetas y lista.
 5. ⬜ **Ruta dinámica:** `recetas/[slug]/page.tsx` con `await params`, `notFound()`, redirección al slug correcto y `generateMetadata`; su `not-found.tsx`; `recetas/aleatoria`.
 6. ⬜ **Errores:** `not-found.tsx` y `error.tsx` raíz. Probar un error de TheMealDB (por ejemplo, una `MEALDB_URL` falsa) y una URL inexistente.
