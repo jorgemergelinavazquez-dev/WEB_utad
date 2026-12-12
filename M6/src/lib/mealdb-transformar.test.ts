@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  extraerIngredientes,
-  transformarCategorias,
-  transformarRecetas,
-  transformarResumenes,
-  type MealApi,
-} from './mealdb-transformar';
+import { extraerIngredientes, transformarRecetas, type MealApi } from './mealdb-transformar';
 
 // Receta mínima con el formato de TheMealDB; cada test cambia solo lo que le interesa.
 const meal = (cambios: Partial<MealApi> = {}): MealApi => ({
@@ -69,35 +63,5 @@ describe('extraerIngredientes', () => {
       { posicion: 1, nombre: 'Rice', medida: '1 cup' },
       { posicion: 20, nombre: 'Salt', medida: '' },
     ]);
-  });
-});
-
-describe('transformarResumenes (filter.php)', () => {
-  it('pone a cada receta la categoría pedida, porque filter.php no la trae', () => {
-    const resumenes = transformarResumenes(
-      [
-        { idMeal: '1', strMeal: 'Beef Wellington', strMealThumb: 'https://x.test/1.jpg' },
-        { idMeal: '2', strMeal: 'Sin foto', strMealThumb: null },
-      ],
-      'Beef',
-    );
-    expect(resumenes).toEqual([
-      { id: '1', nombre: 'Beef Wellington', imagen: 'https://x.test/1.jpg', categoria: 'Beef' },
-    ]);
-    expect(transformarResumenes(null, 'Beef')).toEqual([]);
-  });
-});
-
-describe('transformarCategorias', () => {
-  it('quita vacíos y repetidos y ordena alfabéticamente', () => {
-    expect(
-      transformarCategorias([
-        { strCategory: 'Vegan' },
-        { strCategory: 'Beef' },
-        { strCategory: ' ' },
-        { strCategory: 'Beef' },
-      ]),
-    ).toEqual(['Beef', 'Vegan']);
-    expect(transformarCategorias(null)).toEqual([]);
   });
 });

@@ -8,14 +8,19 @@ import { FOCO } from '@/lib/estilos';
 // El formulario funciona aunque React aún no haya cargado. Ojo: la página de
 // resultados SÍ necesita JavaScript, porque llega en streaming (primero el
 // esqueleto de loading.tsx y luego las recetas, que un script coloca en su sitio).
-type Props = { textoInicial?: string };
+// camposOcultos: los filtros que hay puestos. Viajan como <input type="hidden">
+// para que buscar por nombre NO los quite (búsqueda y filtros se combinan).
+type Props = { textoInicial?: string; camposOcultos?: [nombre: string, valor: string][] };
 
-export function Buscador({ textoInicial = '' }: Props) {
+export function Buscador({ textoInicial = '', camposOcultos = [] }: Props) {
   return (
     // Flex en una dimensión: campo + Search juntos y el sello al lado.
     // Con flex-wrap, en móvil el sello baja a su propia fila sin media queries.
     <div className="flex w-full max-w-2xl flex-wrap items-center justify-center gap-4">
       <form action="/recetas" method="get" role="search" className="flex min-w-0 flex-1 basis-72 gap-2">
+        {camposOcultos.map(([nombre, valor]) => (
+          <input key={`${nombre}=${valor}`} type="hidden" name={nombre} value={valor} />
+        ))}
         <input
           type="search"
           name="q"

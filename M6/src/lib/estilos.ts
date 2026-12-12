@@ -23,12 +23,14 @@ export const retrasoEntrada = (posicion: number): CSSProperties => ({
 // Texto secundario (ayudas, metadatos).
 export const TEXTO_SUAVE = 'text-tinta-suave dark:text-crema-suave';
 
-// Chapas de la barra de categorías: etiquetas redondas como la categoría de las fichas.
-// Están aquí (y no en EnlaceCategoria) porque las usan un Client Component y
-// también el fallback de Server de la barra mientras se resuelve useSearchParams.
-export const CHAPA = `inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium ${FOCO}`;
-// La activa no depende solo del color: rellena, en negrita y con ✓ delante.
+// Chapas de los filtros: etiquetas redondas como la categoría de las fichas.
+export const CHAPA = `inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium ${FOCO}`;
+// La elegida no depende solo del color: rellena, en negrita y con ✓ en vez del icono.
 export const CHAPA_ACTIVA =
   'border-salvia-oscura bg-salvia-oscura font-bold text-white dark:border-salvia-clara dark:bg-salvia-clara dark:text-cafe';
 export const CHAPA_INACTIVA =
   'border-borde-fuerte bg-ficha text-tinta hover:border-salvia-oscura hover:text-salvia-oscura dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:text-crema dark:hover:border-salvia-clara dark:hover:text-salvia-clara';
+// Apagada (carne con una dieta elegida): borde discontinuo, tachada y cursor de
+// prohibido. No depende solo del gris. El texto sigue en tinta-suave (legible).
+export const CHAPA_APAGADA =
+  'cursor-not-allowed border-dashed border-borde bg-transparent text-tinta-suave line-through opacity-70 dark:border-borde-noche dark:text-crema-suave';

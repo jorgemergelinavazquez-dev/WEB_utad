@@ -21,13 +21,6 @@ export type MealApi = {
 // Cuando no encuentra nada, TheMealDB no devuelve [] sino { meals: null }.
 export type RespuestaMealDB = { meals: MealApi[] | null };
 
-// filter.php?c=Beef solo trae id, nombre y foto (ni categoría ni ingredientes).
-export type MealResumenApi = Pick<MealApi, 'idMeal' | 'strMeal' | 'strMealThumb'>;
-export type RespuestaResumenes = { meals: MealResumenApi[] | null };
-
-// list.php?c=list: { meals: [{ strCategory: 'Beef' }, ...] }
-export type RespuestaCategorias = { meals: { strCategory: string }[] | null };
-
 // --- Lo que usa la app -----------------------------------------------------
 
 export type Ingrediente = { posicion: number; nombre: string; medida: string };
@@ -42,8 +35,8 @@ export type Receta = {
   ingredientes: Ingrediente[];
 };
 
-// Lo mínimo para pintar una tarjeta: vale tanto para una búsqueda como para un filtro.
-export type RecetaResumen = Pick<Receta, 'id' | 'nombre' | 'imagen' | 'categoria'>;
+// Lo mínimo para pintar una tarjeta.
+export type RecetaResumen = Pick<Receta, 'id' | 'nombre' | 'imagen' | 'categoria' | 'origen'>;
 
 // --- Transformaciones ------------------------------------------------------
 
@@ -77,19 +70,4 @@ export function transformarRecetas(meals: MealApi[] | null): Receta[] {
         ]
       : [],
   );
-}
-
-// Resultados de filter.php: la categoría no viene en cada receta, pero es la que se ha pedido.
-export function transformarResumenes(meals: MealResumenApi[] | null, categoria: string): RecetaResumen[] {
-  return (meals ?? []).flatMap((meal) =>
-    meal.strMealThumb
-      ? [{ id: meal.idMeal, nombre: meal.strMeal, imagen: meal.strMealThumb, categoria }]
-      : [],
-  );
-}
-
-// Nombres de categoría, sin vacíos ni repetidos y en orden alfabético.
-export function transformarCategorias(meals: RespuestaCategorias['meals']): string[] {
-  const nombres = (meals ?? []).map((meal) => meal.strCategory?.trim()).filter((nombre): nombre is string => !!nombre);
-  return [...new Set(nombres)].sort((a, b) => a.localeCompare(b));
 }

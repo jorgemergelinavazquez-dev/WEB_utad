@@ -174,8 +174,86 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 6. Paso 5: ruta dinámica /recetas/[slug], su 404, «Surprise me» y un bug con test de regresión
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 5
+- **Qué hizo:**
+  - **Documentación primero:** leyó en la documentación de Next 16 `not-found` (el 404 solo es de verdad si `notFound()` ocurre antes de que empiece el streaming), `loading` (estados HTTP) y `redirect`/`permanentRedirect` (307 frente a 308).
+  - **`recetas/[slug]/page.tsx`:**
+    - `await params` e `idDesdeSlug`; sin id, `notFound()` sin pedir nada a TheMealDB.
+    - `pedirReceta` (con `cache()` de React, compartida con `generateMetadata`); si no existe, `notFound()`.
+    - Si el nombre del slug no es el correcto, `permanentRedirect` (308) a la URL buena.
+    - `generateMetadata` con el nombre de la receta como título, una descripción y la foto para Open Graph.
+    - Un enlace para volver a las recetas de esa categoría.
+  - **`DetalleReceta`:** deja de ser un modal con `useEffect`/`useRef` y pasa a ser un Server Component sin estado.
+  - **`recetas/[slug]/not-found.tsx`:** «This recipe doesn’t exist», con enlaces a las recetas y a «Surprise me».
+  - **`recetas/aleatoria/page.tsx`:** pide `random.php` con `no-store` y hace `redirect()` (307, temporal, para que el navegador no lo recuerde) al slug de la receta. Como las carpetas con nombre fijo ganan a `[slug]`, esta URL no la coge la ruta dinámica.
+  - **Bug encontrado:** al compilar, `npm run build` falló en `/recetas/aleatoria` con «Couldn't reach TheMealDB.». Next intenta generar la página como estática; su `fetch` con `cache: 'no-store'` lanza entonces un error interno (`DynamicServerError`) para decir «esta ruta es dinámica». El `try/catch` de `pedirJSON` lo capturaba y lo envolvía en nuestro `Error`, así que Next no reconocía su señal.
+  - **Test de regresión antes del arreglo** (como pide el `CLAUDE.md`): `src/lib/mealdb.test.ts` simula que `fetch` lanza ese `DynamicServerError` y exige que `pedirRecetaAleatoria` lo deje pasar tal cual. **Salió en rojo** por el motivo exacto («expected Error: Couldn't reach TheMealDB. to be Error: Dynamic server usage…»). Se arregló con `unstable_rethrow(error)` al principio del `catch`, tal y como dice la documentación, y pasó a verde. El mismo archivo prueba que, sin red, el error lleva el original en `cause`, y que un HTTP 500 se avisa.
+  - **Comprobaciones con `curl` en `npm start`** (trampa 3):
+    - Detalle → 200.
+    - `/recetas/52772-loquesea` y `/recetas/52772` → 308 al slug correcto.
+    - `/recetas/99999999-no-existe`, `/recetas/abc` y `/recetas/-52772` → **404 de verdad**.
+    - `/recetas/aleatoria` → 307 a una receta distinta cada vez.
+    - Una URL inexistente → 404.
+  - **Título del 404:** el HTML del 404 de receta salía con el título genérico «Recipe Box», porque al llamar a `notFound()` Next descarta el `generateMetadata` de la página. Se arregló con un `metadata` propio en `[slug]/not-found.tsx` y quedó comprobado: «Recipe not found · Recipe Box».
+- **Archivos tocados:** `src/app/recetas/[slug]/page.tsx`, `src/app/recetas/[slug]/not-found.tsx`, `src/app/recetas/aleatoria/page.tsx`, `src/components/DetalleReceta.tsx` (todos nuevos), `src/lib/mealdb.ts` (`unstable_rethrow`), `src/lib/mealdb.test.ts` (nuevo), `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - **El `try/catch` de `pedirJSON` (escrito en el paso 4) rompía el build** porque capturaba la señal interna de Next. Lo detectó `npm run build` y quedó como test de regresión.
+  - El título del 404 de receta no salía. Lo vio la IA revisando con `curl` el HTML del 404.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
+## 7. Filtros rediseñados: tres grupos combinables, búsqueda + filtros, dieta que apaga las carnes
+- **Fecha:** 2026-12-12
+- **Prompt** (enviado mientras la IA trabajaba en el paso 5):
+  > estoy probando la web y varias cosas, la primera no puedoo filtrar por dos categorias a la vez asiq si quiero algo con pasta y cerdo no me deja, tmb quiero que vegetariano y vegano sean cosas aparte de cerdo, pasta y tmb aparte este side,starter hacer 3 tipos de filtro (ingredientes,tipo de comida, y dieta). tmb necesito un boton di limpiar fitros asi como si yo pulso en cima de un filtro selecionado se desesecione, al buscar por nombre se quitan los filtros asi cmo al poner los filtros se quita la busqueda, si yo elijo vegeteriano que al quitarse pork solo se quede como apagado y no pueda interacturar en vez de q se deje de ver
+
+  Respuestas a las dos preguntas de la IA:
+  > Como la opción 1 (catálogo completo, dieta calculada por ingredientes, todo combinable), pero dentro del grupo Ingredients que SUME: «Pasta + Pork» = recetas que llevan pasta O cerdo, no las dos a la vez. Entre grupos distintos sí se combinan (por ejemplo Pork + Vegetarian deja Pork desactivado, como pedí). Para «Pasta» cuenta también la categoría Pasta de TheMealDB, no solo el ingrediente que se llame "pasta".
+
+  > Que se combinen (Recommended)
+- **Qué hizo:**
+  - **Datos antes de diseñar:** descargó el catálogo con `search.php?f=` (de la a a la z y del 0 al 9) y comprobó que **cada receta tiene una sola categoría**: cruzar categorías («pasta y cerdo») siempre daría 0. Con los ingredientes del catálogo (791 recetas) sí se puede: había 25 recetas con pasta, y 3 con pasta y cerdo. Con esos datos me preguntó cómo combinar los filtros y qué hacer con la búsqueda.
+  - **`src/lib/mealdb.ts`:**
+    - `pedirCatalogo()` pide las 36 iniciales de 6 en 6, con `revalidate: 86400` (un día) y `cache()` de React. Quita repetidas y ordena por nombre.
+    - Desaparecen `pedirCategorias`, `buscarRecetas` y `recetasDeCategoria`, con `transformarResumenes`, `transformarCategorias` y sus tests.
+  - **`src/lib/filtros.ts`** (lógica pura):
+    - Grupos: Ingredients (Beef, Chicken, Goat, Lamb, Pork, Seafood, Pasta), que cuentan por categoría **o** ingrediente, con excepciones como «goat cheese», «lamb's lettuce» o «fish sauce»; Meal type (Breakfast, Starter, Side, Dessert, Miscellaneous), por categoría; Diet (Vegetarian, Vegan), calculada por ingredientes.
+    - Dentro de un grupo **suman** y entre grupos **se combinan**; la búsqueda por nombre (sin tildes ni mayúsculas) también se combina.
+    - `alternar()`: pulsar una chapa elegida la quita, y elegir una dieta quita las carnes. `estaApagada()` y `aQuery()` construyen los enlaces.
+    - `leerFiltros()` valida la URL (ignora valores desconocidos y quita carnes si hay dieta) y traduce el antiguo `?categoria=`.
+  - **`PanelFiltros` (Server):** cada chapa es un `<Link>` cuya URL ya trae los filtros que quedarían al pulsarla. Las carnes apagadas son un `<span aria-disabled>` tachado, con borde discontinuo y sin enlace ni foco, con un texto para lectores de pantalla. «Clear filters» lleva a `/recetas`.
+  - **`Buscador`:** lleva los filtros como `<input type="hidden">`, para que buscar no los quite.
+  - **Listado:** filtra el catálogo en el servidor, con contador `aria-live` y mensajes cuando no hay resultados. «Show more» es un enlace con `?mostrar=` (de 48 en 48) y `scroll={false}`.
+  - **`recetas/layout.tsx`:** el layout anidado pide el mismo catálogo (`cache()` evita pedirlo dos veces) y enseña «791 recipes from 37 cuisines».
+  - **Sin cliente para los filtros:** se borraron `BarraCategorias` y `EnlaceCategoria` (Client con `useSearchParams` y `<Suspense>`). El panel no necesita JavaScript: el estado vive en la URL y se calcula en el servidor.
+  - **Tests:** `src/lib/filtros.test.ts` con 15 casos:
+    - URL con valores desconocidos y repetidos; dieta con carne escrita a mano; `?categoria=` antiguo.
+    - Pasta O Pork por categoría o ingrediente; Pasta Y Vegetarian; búsqueda combinada y sin tildes.
+    - Caldo de pollo o salsa de pescado no son vegetarianos; queso de cabra y canónigos sí; leche de coco, crema de cacahuete, berenjena y alubias son veganas, y la mantequilla y el huevo no.
+    - Alternar, quitar y apagar; `aQuery` sin vacíos.
+    - En total, 38 tests en verde.
+  - **Comprobaciones:** lint, `tsc` y build pasan. Con Chrome sin ventana, en dev:
+    - 791 recetas; Pasta 26 → Pasta + Pork 136; con Vegetarian, Pork desaparece de la URL y las 6 carnes quedan apagadas, sin ser pulsables ni enfocables (12 recetas).
+    - Side lo quita al pulsar otra vez; buscar «spaghetti» mantiene los filtros y tocar Vegan mantiene la búsqueda; Clear filters vuelve a `/recetas`; Show more pasa de 48 a 96 sin saltar arriba.
+    - Sin scroll horizontal a 360px y sin avisos en la consola.
+    - Con `curl` en `npm start`, los códigos del paso 5 siguen igual (con el catálogo en caché, unos 40 ms por página).
+- **Archivos tocados:** `src/lib/filtros.ts` y `src/lib/filtros.test.ts` (nuevos), `src/components/PanelFiltros.tsx` (nuevo), `src/lib/mealdb.ts`, `src/lib/mealdb-transformar.ts`, `src/lib/mealdb-transformar.test.ts`, `src/lib/estilos.ts`, `src/components/Buscador.tsx`, `src/components/DetalleReceta.tsx`, `src/app/recetas/layout.tsx`, `src/app/recetas/(listado)/page.tsx` y `src/app/recetas/[slug]/page.tsx`. Borrados: `src/components/BarraCategorias.tsx` y `src/components/EnlaceCategoria.tsx`. También `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - **El diseño de filtros del paso 4 (una sola categoría) no servía para lo que yo quería.** Lo detecté yo probando la web: no podía elegir pasta y cerdo a la vez, la dieta estaba mezclada con los ingredientes y no había forma de limpiar.
+  - En las pruebas, un selector de la IA confundía «Clear filters» con la pestaña «Recipes» (las dos apuntan a `/recetas`). Se aclaró con las capturas.
+  - **Limitación aceptada:** la dieta se calcula con listas de palabras sobre los ingredientes, así que puede fallar con ingredientes raros. Las listas y sus excepciones están en `filtros.ts` y probadas en los tests.
+- **Cambios / rechazos:** Rechacé la propuesta de la IA de que dentro de Ingredients se exigieran los dos ingredientes a la vez: quiero que **sumen** («pasta o cerdo») y que entre grupos se combinen. Pedí que «Pasta» cuente también la categoría Pasta de TheMealDB. Elegí que búsqueda y filtros se combinen.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
 - **Revisar las opciones de `create-next-app` antes de ejecutarlo (entrada 1).** Pedí ver las opciones antes de crear el proyecto. La alternativa descartada era dejar que `create-next-app` usara sus valores recomendados o preguntara por su cuenta. La descarté porque, según los apuntes, Cache Components hace que la app funcione en `dev` pero falle en `build` (trampa 1). Al pedir la lista quedó explícito `--no-cache-components` y después se comprobó en `next.config.ts`.
 - **El botón del tema que volvía al estado inicial (entrada 3).** La IA dio por aceptable que el botón mostrara el texto del tema claro hasta que React hidratara. Yo vi en el navegador que, en oscuro, el botón cambiaba al recargar y al cambiar de pestaña. La IA lo había hecho con `useSyncExternalStore` y un valor fijo «claro» para el servidor; la alternativa descartada era dejarlo así porque «solo dura un instante». La solución fue pintar las dos etiquetas y que el CSS (`dark:`) enseñe la correcta, porque el `data-tema` ya está puesto antes de pintar. Enseña la frontera servidor/cliente: el servidor no conoce `localStorage`, así que lo que dependa de él no puede estar en el HTML del servidor salvo que lo resuelva el CSS o un script antes de pintar. Además, le pedí que el botón muestre el modo que tengo puesto y no el siguiente.
+- **Cómo se combinan los filtros (entrada 7).** Probando la web vi que solo podía filtrar por una categoría. La IA comprobó que en TheMealDB cada receta tiene una sola categoría y me propuso descargar el catálogo completo y exigir **todos** los ingredientes elegidos («pasta Y cerdo» = 3 recetas). Lo cambié: dentro de Ingredients quiero que **sumen** («pasta O cerdo»), porque al elegir dos ingredientes busco ideas de cualquiera de los dos. Entre grupos sí se combinan (pasta + vegetariano). Además, al elegir una dieta las carnes quedan apagadas en lugar de desaparecer. La alternativa descartada era la opción simple por categoría, que no permitía combinar dieta con ingrediente ni con tipo de comida.
+- **El build roto por un `try/catch` (entrada 6).** El `pedirJSON` del paso 4 capturaba cualquier error del `fetch`, incluida la señal interna con la que Next marca una ruta como dinámica, y `npm run build` fallaba. Primero se escribió el test que lo reproducía (en rojo) y después se arregló con `unstable_rethrow` (verde). Es el test de regresión del proyecto.
