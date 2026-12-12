@@ -5,6 +5,14 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // Las fotos de TheMealDB se pintan con <img> normal: el componente
+      // next/image queda fuera del temario de la asignatura. Siempre llevan alt
+      // (vacío si el nombre de la receta ya está escrito al lado).
+      "@next/next/no-img-element": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

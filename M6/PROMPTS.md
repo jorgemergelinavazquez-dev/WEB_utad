@@ -132,6 +132,48 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 5. Paso 4: TheMealDB en el servidor, portada con buscador, listado y categorías
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 4
+- **Qué hizo:**
+  - **Documentación primero:** leyó en la documentación de Next 16 las guías de caché sin Cache Components, `page` (`searchParams` como `Promise` y el tipo `PageProps`), `loading` y `server-only`. Probó a mano qué devuelve TheMealDB en cada caso: `search.php?s=` vacío devuelve 25 recetas variadas; una búsqueda o una categoría inexistentes y un id inexistente devuelven `meals: null`.
+  - **`.env.example` y `.env.local`:** `MEALDB_URL`, sin `NEXT_PUBLIC_`. El `.env.local` no se sube a git.
+  - **`src/lib/mealdb.ts`** (con `import 'server-only'`):
+    - `pedirJSON` lanza un `Error` con `cause` si no hay red, si la respuesta no es `ok` o si no llega JSON. Si falta `MEALDB_URL`, el error lo dice claramente.
+    - Caché por petición: categorías `revalidate: 86400`; receta y categoría `revalidate: 3600`; búsqueda sin caché (la página ya es dinámica); aleatoria `cache: 'no-store'`.
+    - Dejó hechas `pedirReceta` (con `cache()` de React, para que la página y `generateMetadata` no la pidan dos veces) y `pedirRecetaAleatoria`, que se usarán en el paso 5.
+  - **Rutas:**
+    - `recetas/layout.tsx` (layout anidado, async): pide las categorías en el servidor y pinta `BarraCategorias`.
+    - `recetas/(listado)/page.tsx`: lee `?q=` y `?categoria=` con `await searchParams`. Si hay búsqueda manda la búsqueda; si no, la categoría; y si no hay nada, la selección variada. Lleva `generateMetadata` para el título de la pestaña, contador de recetas y mensajes cuando no hay resultados.
+    - `recetas/(listado)/loading.tsx`: el esqueleto, solo dentro del grupo `(listado)` (trampa 3).
+  - **Componentes:**
+    - `Buscador` (Server): un `<form action="/recetas" method="get">` con `<input name="q">`, sin JavaScript propio.
+    - El sello «Surprise me» como `<Link href="/recetas/aleatoria" prefetch={false}>`, para que Next no pida una receta aleatoria cada vez que el sello aparece en pantalla.
+    - `TarjetaReceta` (Server): ahora es un `<Link>` a `/recetas/[slug]` con `crearSlug`, y ya no abre un modal.
+    - `ListaRecetas` y `Estado` (Server).
+    - `BarraCategorias` (Server) con `EnlaceCategoria` (Client): `useSearchParams` para marcar la categoría activa con `aria-current` y «✓», envuelto en `<Suspense>` con la misma barra sin marcar como fallback (trampa 4).
+  - **Otros cambios:**
+    - Clases de las chapas en `estilos.ts`, porque las usan el Client y el fallback de Server.
+    - Regla `@next/next/no-img-element` desactivada en `eslint.config.mjs`, con un comentario que lo explica.
+    - Portada con el buscador.
+  - **Mejora en móvil:** a 360px las 14 categorías ocupaban media pantalla. Pasaron a una fila con scroll lateral (desde `sm` se reparten en varias líneas), y la chapa activa se desplaza sola hasta verse (`scrollIntoView` con `nearest`, sin mover la página en vertical).
+  - **Comprobaciones:** lint, `tsc`, los 23 tests y el build (`/` estática, `/recetas` dinámica) pasan. Con Chrome sin ventana, en dev y en `npm start`:
+    - Portada → «chicken» → `/recetas?q=chicken` con 25 fichas y el título `“chicken” · Recipe Box`.
+    - Clic en Beef → 95 fichas y la chapa marcada.
+    - `/recetas` sin nada, una búsqueda sin resultados y una categoría inexistente enseñan sus mensajes.
+    - Sin scroll horizontal y capturas bien en claro y en oscuro.
+    - En producción el sello no hace ninguna petición a `/recetas/aleatoria` si no se pulsa.
+    - Los únicos errores de consola son los 404 de las precargas de las rutas que aún no existen (detalle, favoritas y mis recetas).
+- **Archivos tocados:** `.env.example`, `.env.local` (no se sube), `package.json` y `package-lock.json` (`server-only`), `eslint.config.mjs`, `src/lib/mealdb.ts`, `src/lib/estilos.ts`, `src/app/page.tsx`, `src/app/recetas/layout.tsx`, `src/app/recetas/(listado)/page.tsx`, `src/app/recetas/(listado)/loading.tsx`, `src/components/Buscador.tsx`, `TarjetaReceta.tsx`, `ListaRecetas.tsx`, `Estado.tsx`, `BarraCategorias.tsx` y `EnlaceCategoria.tsx`. También `CLAUDE.md` (paso 4 ✅) y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - En el comentario del `Buscador` la IA escribió que «funciona sin JavaScript». Su propia prueba con el JavaScript desactivado lo desmintió: el formulario sí lleva a `/recetas?q=cake`, pero no aparece ninguna ficha. La página de resultados llega en streaming (primero el esqueleto de `loading.tsx` y luego las recetas, que coloca un script), así que sin JS se queda en el esqueleto. Corrigió el comentario: el formulario no necesita React, pero la página de resultados sí necesita JavaScript.
+  - `tsc --noEmit` dio errores en `PageProps<'/recetas'>` porque los tipos de las rutas que genera Next estaban desactualizados. Se arregló con `next typegen`; el build ya los regeneraba solo.
+  - Mis comprobaciones con el navegador tuvieron un falso fallo: la chapa activa «no se veía» por medio píxel de redondeo. Se aclaró imprimiendo las coordenadas.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia

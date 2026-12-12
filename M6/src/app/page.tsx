@@ -1,5 +1,7 @@
-// Portada (Server Component, sin JavaScript en el cliente).
-// De momento solo el cartel y la frase; el buscador y «Surprise me» llegan en el paso 4.
+import { Buscador } from '@/components/Buscador';
+
+// Portada (hero). Server Component estático: no pide datos, se genera una vez
+// al compilar. El buscador envía a /recetas?q=... y el sello va a /recetas/aleatoria.
 export default function Inicio() {
   return (
     <section className="flex flex-col items-center gap-5 py-6 text-center">
@@ -16,6 +18,7 @@ export default function Inicio() {
       <p className="max-w-prose text-lg text-tinta-suave dark:text-crema-suave">
         Recipes from around the world, one search away.
       </p>
+      <Buscador />
     </section>
   );
 }
