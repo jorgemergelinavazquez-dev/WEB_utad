@@ -117,6 +117,7 @@ M6/src/
   - `BotonTema`: `localStorage` y `onClick`.
   - `BotonFavorito`: `localStorage` y `onClick` (en la tarjeta y en el detalle, que son Server).
   - `ListaFavoritas`: lee `localStorage`.
+  - `ContadorFavoritas` (añadido en el paso 9): el número de favoritas en la pestaña «Favorites», leído de `localStorage`.
   - `FormularioReceta`: React Hook Form, estado y eventos.
   - `ListaMisRecetas`: `useQuery` / `useMutation` contra mi API.
   - `Providers`: `QueryClientProvider` (crea el `QueryClient` con `useState` para no compartirlo entre peticiones).
@@ -166,6 +167,30 @@ M6/src/
 7. Una carpeta no puede tener a la vez `page.tsx` y `route.ts`. Por eso el API vive en `app/api/`.
 8. Tailwind v4: nada de `tailwind.config.*` ni `@tailwind base;`. Los nombres que cambiaron de la v3 a la v4 están en el `CLAUDE.md` de la M5 (`shadow-xs`, `ring-3`, `outline-hidden`, `bg-linear-to-r`, `cursor-pointer` en botones…).
 
+## Apuntes U6 y U7 frente al proyecto (revisado el 2026-12-12 con los PDF; entrada 13 de `PROMPTS.md`)
+Los apuntes son de Next.js **16.2**; el proyecto usa **16.5.1**. Diferencias y preguntas probables en la defensa:
+- **`window` / `localStorage`** (U6 §5 y §13): prohibidos en Server Components porque **no existen en el servidor**, no por seguridad. La regla de seguridad es otra: secretos solo en el servidor (sin `NEXT_PUBLIC_`). En el código solo se usan en Client Components, efectos, eventos o la suscripción de `useSyncExternalStore`.
+- **`next/font`** (U6 §1 dice que `next/font` y `next/image` «quedan fuera del alcance»): lo usamos para Fraunces y DM Sans porque sirve las fuentes desde el propio dominio, sin pedir nada a Google, y es lo que trae la plantilla. No está prohibido, pero hay que justificarlo en el README. `next/image` no se usa (`<img>` con la regla de ESLint desactivada y su comentario).
+- **`error.tsx`**: los apuntes usan `reset`; en 16.5 la documentación instalada usa **`retry`** (estable desde 16.3), que vuelve a pedir los datos al servidor; `reset` solo vuelve a pintar. Usamos `retry`.
+- **`Response.json`** en vez de `NextResponse.json` (los apuntes): equivalentes; `Response` es el estándar web.
+- **Server Actions vs Route Handlers** (U6 §9 y §13, «Server Actions para mutaciones internas»): «My recipes» usa un Route Handler + TanStack Query porque **el enunciado exige un Route Handler consumido desde la propia app**, y así el API también sirve con `curl`. No hay Server Actions (no los pide la rúbrica).
+- **«Un Client Component no puede importar un Server Component»** (U6 §5): `ListaFavoritas` (Client) importa `ListaRecetas` y `TarjetaReceta`, que no llevan directiva. Al importarlos desde el cliente pasan a ser cliente; funciona porque no usan nada del servidor (ni `async` ni `server-only`). En el listado siguen siendo Server Components.
+- **Estrategias de render** (U6 §2, §8 y §11), para la tabla del README:
+  - `/`, `/favoritas` y `/mis-recetas`: estáticas (SSG); las dos últimas pintan los datos en el cliente.
+  - `/recetas`: dinámica (SSR) por `searchParams`, con el catálogo en Data Cache (`revalidate: 86400`).
+  - `/recetas/[slug]`: dinámica, con la receta en `revalidate: 3600` (ISR del dato).
+  - `/recetas/aleatoria`: dinámica por `no-store`.
+  - `/api/*`: dinámicas (los Route Handlers no se cachean en 16).
+  - `generateStaticParams` no se usa: serían 791 páginas en el build.
+- **Tests** (U7):
+  - **Limpieza entre tests:** RTL «limpia automáticamente tras cada test» **solo con `globals: true`**; aquí se hace con `afterEach(cleanup)` en `vitest.setup.ts` (lo destapó un test en rojo, entrada 12).
+  - **Regresiones:** `mealdb.test.ts` siguió la liturgia completa (rojo → arreglo → verde). `ResumenCatalogo.test.ts` se escribió después del arreglo y se comprobó con una mutación (quitando el `try/catch` sale rojo). Contarlo así en el README.
+  - **Pendiente para el paso 12:**
+    - Cobertura con `@vitest/coverage-v8` (`npx vitest run --coverage`) para enseñar qué líneas quedan sin cubrir, recordando que la cobertura detecta agujeros pero no certifica calidad.
+    - Test de `FormularioReceta` (ejercicio 9 de la U7): `getByLabelText`, `findByText` al enviar vacío, `vi.stubGlobal('fetch')` + `vi.unstubAllGlobals()`, y `wrapper` con un `QueryClient` nuevo por test y `retry: false`.
+  - **CI:** GitHub Actions (U7 §11) iría en `.github/` en la raíz del repo, fuera de `M6/`: no se hace salvo que Jorge lo pida.
+  - **Prácticas que ya se cumplen:** queries por rol y etiqueta (sin `data-testid`), `user-event` y no `fireEvent`, `findBy` para lo asíncrono, se simulan las fronteras (`fetch`, `server-only`) y nunca lo que se prueba, y los casos límite van en sus tests.
+
 ## Tests (Unidad 7, puntos extra)
 **Mejor pocos y bien elegidos que muchos de relleno:** en la defensa me pueden preguntar por qué esos casos y qué bug cazaría cada uno. Cada test tiene que poder fallar si el código se rompe; nada de mockear lo que se está probando.
 - Configuración (hecha en el paso 3): `vitest.config.mts` con `plugins: [react()]`, `resolve: { tsconfigPaths: true }`, `test.environment: 'jsdom'` y `setupFiles: ['./vitest.setup.ts']` (con `import '@testing-library/jest-dom/vitest'`). Scripts `"test": "vitest"` y `"test:run": "vitest run"`.
@@ -199,7 +224,7 @@ El almacén de «My recipes» vive en la memoria del proceso del servidor. En lo
 6. ✅ (2026-12-12, entrada 9 de `PROMPTS.md`. `error.tsx` usa **`retry()`** (estable desde Next 16.3: vuelve a pedir los datos), no `reset()` (solo vuelve a pintar). Comprobado en `npm start` con `MEALDB_URL` rota (HTTP 404 y sin red): el detalle da 500 y la página de error se ve dentro del layout; el listado responde 200 porque el esqueleto de `loading.tsx` ya ha empezado a enviarse (lo mismo que el 404 de la trampa 3); la portada sigue funcionando. Bug arreglado con test de regresión: el layout de `/recetas` esperaba al catálogo y con TheMealDB caído `/recetas/abc` daba 500; ahora el resumen del catálogo es `ResumenCatalogo`, va en `<Suspense>` y no pinta nada si falla) **Errores:** `not-found.tsx` y `error.tsx` raíz. Probar un error de TheMealDB (por ejemplo, una `MEALDB_URL` falsa) y una URL inexistente.
 7. ✅ (2026-12-12, entrada 10 de `PROMPTS.md`: todos los códigos comprobados con `curl` contra `npm run dev`; adelantado el test 3 de «Tests», `src/app/api/recetas/route.test.ts`, con 9 casos; **el API nunca devuelve el email** (`sinEmail`): se guarda pero no sale; el 400 de Zod devuelve `{ error, formErrors, fieldErrors }`) **Mi API:** `almacen.ts`, `api/recetas/route.ts` y `api/recetas/[id]/route.ts` con todos los códigos. Probarlo con `curl` (o `Invoke-RestMethod` en PowerShell) y enseñarme las respuestas.
 8. ✅ (2026-12-12, entrada 11 de `PROMPTS.md`: la página es Server Component y queda estática; el formulario se pliega con un `<details>` nativo en vez de un `useState`; las hojas Client son `Providers`, `FormularioReceta` y `ListaMisRecetas`; `src/lib/mis-recetas-api.ts` llama al API desde el navegador y valida con Zod lo que llega; si el `POST` devuelve un 400 de Zod, los errores se pintan en su campo con `setError`; borrar pide confirmación con `confirm()`) **«My recipes»:** `Providers`, `FormularioReceta` (React Hook Form + Zod) y `ListaMisRecetas` (TanStack Query) contra mi API, con borrar.
-9. ⬜ **Favoritas:** `BotonFavorito` y `/favoritas`.
+9. ✅ (2026-12-12, entrada 12 de `PROMPTS.md`: almacén `src/lib/favoritas.ts` con `useSyncExternalStore` (clave `recetario:favoritas` de la M5; el snapshot es el texto guardado); hojas Client `BotonFavorito` (invisible hasta hidratar, `aria-pressed` con nombre fijo), `ListaFavoritas` y `ContadorFavoritas` (en la pestaña); test 4 de «Tests» hecho con `BotonFavorito.test.tsx`; `cleanup()` de React Testing Library en `vitest.setup.ts`. A petición de Jorge, el borrado de «My recipes» ya no usa `window.confirm()` (que pone «localhost:3000 dice»), sino una confirmación dentro de la ficha) **Favoritas:** `BotonFavorito` y `/favoritas`.
 10. ⬜ **Revisión de la frontera servidor/cliente:** lista de todos los `'use client'` y por qué; comprobar que ninguno sobra.
 11. ⬜ **Despliegue en Vercel** (me guías) y URL en el README.
 12. ⬜ **Tests** (sección «Tests»).

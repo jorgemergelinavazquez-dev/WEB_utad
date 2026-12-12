@@ -379,6 +379,73 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 12. Paso 9: favoritas, y borrado sin el «localhost:3000 dice» del navegador
+- **Fecha:** 2026-12-12
+- **Prompts:**
+  > hecho el commit, sigue con el paso 9
+
+  (mientras trabajaba, con una captura del aviso de borrar «localhost:3000 dice: Delete “Tortilla de patatas”? This can’t be undone.»)
+  > esto se llam alocalhost cambia el nombre a RecipeBox o algo asi, tmb en la url
+- **Qué hizo:**
+  - **`src/lib/favoritas.ts`:**
+    - Un almacén con `useSyncExternalStore` sobre `localStorage`, con la misma clave de la M5 (`recetario:favoritas`).
+    - Avisa con un evento propio a los demás componentes de esta pestaña, y con el evento `storage` a las otras pestañas.
+    - El «snapshot» es el **texto** guardado, para que React no vuelva a pintar si nada cambia; en el servidor es `null` («todavía no se sabe»).
+    - `parsearFavoritas` descarta lo que no sirve (JSON roto, entradas incompletas) y `alternarFavorita` solo guarda lo necesario para pintar la ficha.
+  - **`BotonFavorito` (Client):**
+    - Estrella superpuesta en la ficha y botón «Favorite» en el detalle; las dos son Server Components que solo le pasan la receta (datos planos).
+    - Botón de alternar con `aria-pressed` y **nombre fijo** («Save X to favorites»), con ☆/★ para no depender del color.
+    - **Hasta hidratar es invisible** (ocupa su sitio, pero `visibility: hidden`), para no enseñar una ☆ que luego pase a ★. Es la lección del botón del tema (entrada 3).
+    - En la ficha va fuera del `<Link>`, porque un botón dentro de un enlace no es HTML válido.
+  - **`ListaFavoritas` (Client):** reutiliza `ListaRecetas` y `TarjetaReceta`, que no llevan `'use client'` pero funcionan también en el cliente. Muestra «Loading your favorites…» hasta hidratar, en lugar de un «no tienes favoritas» falso.
+  - **`ContadorFavoritas` (Client):** dentro de la pestaña «Favorites» de `Navegacion` (Server), como children de `EnlaceNav`.
+  - **`/favoritas`:** página Server estática con el título y la explicación («saved in this browser only»).
+  - **Test 4 de «Tests»** en `src/components/BotonFavorito.test.tsx` (React Testing Library + user-event, buscando por rol y nombre):
+    - Al pulsar queda `aria-pressed="true"` y se guarda en `localStorage`; al pulsar otra vez se quita.
+    - Dos botones de la misma receta (ficha y detalle) se actualizan a la vez.
+    - Respeta lo que ya había guardado (de la M5).
+    - `parsearFavoritas` con datos rotos.
+  - **Borrado sin `confirm()`** (a raíz de mi mensaje): el aviso de `window.confirm()` es del navegador y siempre dice «localhost:3000 dice» (o el dominio), sin que la página lo pueda cambiar. Se sustituyó por una confirmación dentro de la ficha: «Delete this recipe? Yes, delete / Keep it», con `role="group"` y nombre «Delete X?». El foco va a «Keep it», Escape cancela y el foco vuelve a «Delete».
+  - **Sobre la URL:** la IA me explicó que `localhost:3000` es solo mi ordenador. En Vercel (paso 11) será `<nombre-del-proyecto>.vercel.app`, y si llamo al proyecto `recipebox`, algo como `recipebox.vercel.app`.
+  - **Comprobaciones con Chrome sin ventana contra `npm run dev`:**
+    - Sin JavaScript, la estrella está oculta.
+    - Al pulsar la primera estrella del listado: `aria-pressed="true"`, guardada y pestaña «★ Favorites (1)».
+    - El detalle de esa receta sale marcado («★ Favorite»); quitarla allí actualiza la pestaña.
+    - `/favoritas` enseña la ficha y, al quitar la estrella, sale el mensaje vacío.
+    - Borrar en «My recipes»: el grupo «Delete Receta de prueba?» con el foco en «Keep it»; Escape devuelve el foco a «Delete»; «Yes, delete» la borra; **ningún diálogo del navegador**.
+    - Sin avisos en la consola.
+  - Lint, `tsc`, 53 tests y build pasan (`/favoritas` estática).
+- **Archivos tocados:** `src/lib/favoritas.ts`, `src/components/BotonFavorito.tsx`, `src/components/BotonFavorito.test.tsx`, `src/components/ListaFavoritas.tsx`, `src/components/ContadorFavoritas.tsx` y `src/app/favoritas/page.tsx` (nuevos), `src/components/TarjetaReceta.tsx`, `src/components/ListaRecetas.tsx`, `src/components/DetalleReceta.tsx`, `src/components/Navegacion.tsx`, `src/components/ListaMisRecetas.tsx`, `vitest.setup.ts`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - **El borrado con `window.confirm()` (entrada 11)** enseñaba «localhost:3000 dice». Lo vi yo al probar la web.
+  - **Faltaba la limpieza entre tests de React Testing Library:** sin `globals: true` en Vitest, lo pintado en un test seguía en el siguiente. Lo detectó un test en rojo («Found multiple elements with the role "button"») y se arregló con `afterEach(cleanup)` en `vitest.setup.ts`.
+- **Cambios / rechazos:** Pedí quitar el aviso del navegador que decía «localhost». Sobre el nombre de la URL, queda para cuando despliegue en Vercel.
+
+---
+
+## 13. ¿Dicen los apuntes algo de `window`? Revisión de los temas 6 y 7 frente al proyecto
+- **Fecha:** 2026-12-12
+- **Prompts:**
+  > ahora que mencionas el window. el tema 6 o 7 no menciona algo de por seguridad no usar eso?
+
+  > ahi te paso los temas, revisa todo eso antes de seguir, si ves algo que sea relevante mencionar añadelo al claude.md para que al cmpactar el contexto no se pierda
+
+  (con los PDF `06-framework-nextjs.pdf` y `07-testing.pdf`)
+- **Qué hizo:**
+  - **Primera respuesta, sin los apuntes:** la IA buscó en el repo, no los encontró y me dijo que no podía confirmar qué ponían. Con lo que sí tenía (el `CLAUDE.md`), la regla sobre `window` en Server Components no es por seguridad sino porque `window` no existe en el servidor; la de seguridad es no poner secretos en el cliente. Comprobó con una búsqueda que todo el código que usa `window`, `localStorage` o `document` está en Client Components, efectos o eventos. Sobre `window.confirm()`, dijo que no es inseguro (el «localhost:3000 dice» es una protección del navegador) y que, si lo que yo recordaba venía de la U7, quizá fuera que jsdom no lo implementa; avisó de que eso no podía confirmarlo.
+  - **Con los PDF**, confirmó que la U6 (§5 y §13) dice exactamente eso: «No accedas a `window` o `localStorage` en Server Components. No existen en el servidor». No habla de `window.confirm`.
+  - **Comparó los apuntes con el proyecto** y añadió al `CLAUDE.md` una sección «Apuntes U6 y U7 frente al proyecto»:
+    - Diferencias por versión: apuntes de Next 16.2 y proyecto en 16.5.1, `reset` frente a `retry` y `NextResponse` frente a `Response`.
+    - Decisiones a justificar: `next/font` está «fuera del alcance» de la unidad pero no prohibido; Route Handler en vez de Server Action porque lo pide el enunciado; `ListaFavoritas` (Client) importa componentes sin directiva.
+    - La estrategia de render de cada ruta para el README.
+    - Lo de la U7 que ya se cumple, la limpieza de RTL que en los apuntes es automática pero aquí no lo era sin `globals`, y la regresión de `ResumenCatalogo` escrita después del arreglo.
+    - Lo pendiente para el paso 12: cobertura con `@vitest/coverage-v8` y test de `FormularioReceta` con el `fetch` simulado y `wrapper` de TanStack Query. La CI con GitHub Actions no se hace porque iría fuera de `M6/`.
+- **Archivos tocados:** `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:** Ninguno nuevo. Al comparar con los apuntes salieron dos cosas que hay que contar con honestidad en el README, aunque no son errores de código: `next/font` está fuera del temario, y el test de regresión de `ResumenCatalogo` se escribió después del arreglo (la liturgia de la U7 pide escribirlo antes).
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia

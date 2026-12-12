@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BotonFavorito } from '@/components/BotonFavorito';
 import type { RecetaResumen } from '@/lib/mealdb-transformar';
 import { crearSlug } from '@/lib/slug';
 import { FOCO, retrasoEntrada } from '@/lib/estilos';
@@ -7,8 +8,9 @@ import { FOCO, retrasoEntrada } from '@/lib/estilos';
 // discontinuo, la categoría como etiqueta y, al pasar el ratón, se levanta.
 // En la M5 abría un modal con onClick; ahora es un <Link> a /recetas/[slug],
 // así que no necesita JavaScript propio y la receta tiene su propia URL.
+// Lo único interactivo es la estrella: una hoja Client (BotonFavorito).
 type Props = {
-  receta: RecetaResumen & { origen?: string | null };
+  receta: RecetaResumen;
   posicion?: number;
 };
 
@@ -37,6 +39,10 @@ export function TarjetaReceta({ receta, posicion = 0 }: Props) {
           {receta.nombre}
         </h2>
       </Link>
+      {/* Fuera del <Link>: un botón dentro de un enlace no es HTML válido */}
+      <BotonFavorito
+        receta={{ id: receta.id, nombre: receta.nombre, imagen: receta.imagen, categoria: receta.categoria, origen: receta.origen }}
+      />
     </article>
   );
 }

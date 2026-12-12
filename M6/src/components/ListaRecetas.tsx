@@ -2,9 +2,10 @@ import type { RecetaResumen } from '@/lib/mealdb-transformar';
 import { Estado } from '@/components/Estado';
 import { TarjetaReceta } from '@/components/TarjetaReceta';
 
-// Server Component: recibe las recetas ya pedidas y solo las coloca.
+// Sin 'use client': en el listado es Server Component (recibe las recetas ya
+// pedidas y solo las coloca) y ListaFavoritas (Client) también lo reutiliza.
 type Props = {
-  recetas: (RecetaResumen & { origen?: string | null })[];
+  recetas: RecetaResumen[];
   mensajeVacio: string;
 };
 

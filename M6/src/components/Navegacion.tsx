@@ -1,11 +1,13 @@
+import { ContadorFavoritas } from '@/components/ContadorFavoritas';
 import { EnlaceNav } from '@/components/EnlaceNav';
 
 // Server Component. Sustituye a las Pestanas de la M5: antes cambiaban un estado
-// (vista), ahora cada pestaña es una ruta de verdad con <Link>. A EnlaceNav solo
-// le pasan textos (datos serializables), nunca funciones.
+// (vista), ahora cada pestaña es una ruta de verdad con <Link>.
+// A EnlaceNav (Client) le pasa contenido ya pintado como children, nunca funciones.
+// En «Favorites», ese contenido incluye otra hoja Client: el contador.
 const ENLACES = [
   { href: '/recetas', texto: 'Recipes' },
-  { href: '/favoritas', texto: '★ Favorites' },
+  { href: '/favoritas', texto: '★ Favorites', contador: true },
   { href: '/mis-recetas', texto: '✍️ My recipes' },
 ];
 
@@ -17,7 +19,10 @@ export function Navegacion() {
       <ul className="grid grid-cols-3 items-end gap-1 border-b-2 border-borde-fuerte sm:flex dark:border-borde-noche-fuerte">
         {ENLACES.map((enlace) => (
           <li key={enlace.href} className="grid">
-            <EnlaceNav href={enlace.href}>{enlace.texto}</EnlaceNav>
+            <EnlaceNav href={enlace.href}>
+              {enlace.texto}
+              {enlace.contador && <ContadorFavoritas />}
+            </EnlaceNav>
           </li>
         ))}
       </ul>

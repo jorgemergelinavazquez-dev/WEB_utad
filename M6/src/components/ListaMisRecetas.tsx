@@ -3,6 +3,7 @@
 // TanStack Query contra mi API, más el onClick de «Delete».
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { Boton } from '@/components/Boton';
 import { Estado } from '@/components/Estado';
 import { FOCO, TEXTO_SUAVE, retrasoEntrada } from '@/lib/estilos';
@@ -22,6 +23,29 @@ type PropsTarjeta = { receta: RecetaGuardada; posicion: number; borrando: boolea
 
 // Misma ficha de recetario que TarjetaReceta: borde discontinuo y casi recta.
 function TarjetaMiReceta({ receta, posicion, borrando, onBorrar }: PropsTarjeta) {
+  // Confirmación DENTRO de la ficha. Antes era window.confirm(), pero ese aviso
+  // es del navegador: siempre pone «localhost:3000 dice» (o el dominio) y no se
+  // puede cambiar ni dar estilo.
+  const [confirmando, setConfirmando] = useState(false);
+  const botonBorrar = useRef<HTMLButtonElement>(null);
+  const botonNo = useRef<HTMLButtonElement>(null);
+  const devolverFoco = useRef(false);
+
+  // Mover el foco es hablar con el DOM: efecto. Al preguntar, el foco va a
+  // «Keep it» (la opción segura); al cancelar, vuelve a «Delete».
+  useEffect(() => {
+    if (confirmando) botonNo.current?.focus();
+    else if (devolverFoco.current) {
+      devolverFoco.current = false;
+      botonBorrar.current?.focus();
+    }
+  }, [confirmando]);
+
+  const cancelar = () => {
+    devolverFoco.current = true;
+    setConfirmando(false);
+  };
+
   return (
     <article
       className="flex flex-col rounded-ficha border-2 border-dashed border-borde-fuerte bg-ficha p-3 text-tinta shadow-ficha motion-safe:animate-entrada dark:border-borde-noche-fuerte dark:bg-cafe-ficha dark:text-crema dark:shadow-ficha-noche"
@@ -78,10 +102,34 @@ function TarjetaMiReceta({ receta, posicion, borrando, onBorrar }: PropsTarjeta)
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
           <p className={`text-xs ${TEXTO_SUAVE}`}>Shared on {formatoFecha.format(new Date(receta.creadaEn))}</p>
-          {/* El nombre de la receta va en el texto accesible: «Delete Gazpacho», no cinco «Delete» iguales. */}
-          <Boton variante="enlace" onClick={onBorrar} disabled={borrando} aria-label={`Delete ${receta.nombre}`}>
-            {borrando ? 'Deleting…' : 'Delete'}
-          </Boton>
+          {confirmando && !borrando ? (
+            // role="group" con nombre: el lector de pantalla anuncia «Delete Gazpacho?» al entrar.
+            <div
+              role="group"
+              aria-label={`Delete ${receta.nombre}?`}
+              className="flex w-full flex-wrap items-center gap-2"
+              onKeyDown={(evento) => evento.key === 'Escape' && cancelar()}
+            >
+              <span className="text-sm font-semibold">Delete this recipe?</span>
+              <Boton className="px-3! text-sm" onClick={onBorrar}>
+                Yes, delete
+              </Boton>
+              <Boton ref={botonNo} variante="secundario" className="text-sm" onClick={cancelar}>
+                Keep it
+              </Boton>
+            </div>
+          ) : (
+            // El nombre de la receta va en el texto accesible: «Delete Gazpacho», no cinco «Delete» iguales.
+            <Boton
+              ref={botonBorrar}
+              variante="enlace"
+              onClick={() => setConfirmando(true)}
+              disabled={borrando}
+              aria-label={`Delete ${receta.nombre}`}
+            >
+              {borrando ? 'Deleting…' : 'Delete'}
+            </Boton>
+          )}
         </div>
       </div>
     </article>
@@ -102,11 +150,6 @@ export function ListaMisRecetas() {
     // Tras borrar (bien o mal), se vuelve a pedir la lista para que coincida con el servidor.
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['misRecetas'] }),
   });
-
-  const pedirBorrar = (receta: RecetaGuardada) => {
-    // confirm() es nativo: accesible con teclado y lector de pantalla, sin código extra.
-    if (window.confirm(`Delete “${receta.nombre}”? This can’t be undone.`)) borrar.mutate(receta.id);
-  };
 
   const total = misRecetas.data?.recetas.length ?? 0;
   const descartadas = misRecetas.data?.descartadas ?? 0;
@@ -161,7 +204,7 @@ export function ListaMisRecetas() {
                 receta={receta}
                 posicion={posicion}
                 borrando={borrar.isPending && borrar.variables === receta.id}
-                onBorrar={() => pedirBorrar(receta)}
+                onBorrar={() => borrar.mutate(receta.id)}
               />
             </li>
           ))}

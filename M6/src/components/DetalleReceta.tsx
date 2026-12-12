@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BotonFavorito } from '@/components/BotonFavorito';
 import type { Receta } from '@/lib/mealdb-transformar';
 import { filtroDeCategoria } from '@/lib/filtros';
 import { FOCO, TEXTO_SUAVE } from '@/lib/estilos';
@@ -28,6 +29,11 @@ export function DetalleReceta({ receta }: { receta: Receta }) {
           <h1 className="mt-2 font-display text-3xl leading-tight font-semibold text-tinta sm:text-4xl dark:text-crema">
             {receta.nombre}
           </h1>
+          {/* La única hoja Client del detalle. Recibe solo lo que guarda (sin instrucciones). */}
+          <BotonFavorito
+            variante="detalle"
+            receta={{ id: receta.id, nombre: receta.nombre, imagen: receta.imagen, categoria: receta.categoria, origen: receta.origen }}
+          />
 
           <h2 className="mt-6 mb-2 font-display text-xl font-semibold">Ingredients ({receta.ingredientes.length})</h2>
           {/* Cada fila es flex: nombre a la izquierda y medida a la derecha */}
