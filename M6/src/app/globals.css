@@ -1,26 +1,267 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Modo oscuro: dark: se activa cuando <html> tiene data-tema="oscuro".
+   Lo pone el script del <head> de app/layout.tsx antes de pintar (sin parpadeo)
+   y después BotonTema al pulsarlo. */
+@custom-variant dark (&:where([data-tema=oscuro], [data-tema=oscuro] *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* Sistema de diseño «Cuaderno de cocina».
+   Cada color se usa en pareja claro/oscuro: bg-papel dark:bg-cafe, text-tinta dark:text-crema…
+   Contrastes comprobados (WCAG AA): la tabla irá en el README en el cierre. */
+@theme {
+  /* Tema claro: papel, tinta, tomate y salvia */
+  --color-papel: #fbf6ee;
+  --color-ficha: #fffdf8;
+  --color-campo: #ffffff;
+  --color-tinta: #2b211c;
+  --color-tinta-suave: #6b5b50;
+  --color-tomate: #b4381f;
+  --color-tomate-oscuro: #962d17;
+  --color-salvia: #4f7a6d; /* solo decorativo: con texto se queda en 4.50:1 */
+  --color-salvia-oscura: #3f6559;
+  --color-error: #9f1f12;
+  --color-borde: #e4d9c8; /* líneas decorativas */
+  --color-borde-fuerte: #8c7b6b; /* bordes de campos y fichas (3:1) */
+  --color-borde-cuaderno: #6e726e; /* contorno del formulario: punto medio entre negro y los renglones (4.8:1) */
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Tema oscuro: cocina de noche */
+  --color-cafe: #1c1512;
+  --color-cafe-ficha: #2a201b;
+  --color-cafe-campo: #33271f;
+  --color-crema: #f3ead9;
+  --color-crema-suave: #c2b3a2;
+  --color-tomate-claro: #f0876a;
+  --color-tomate-claro-hover: #f4a189;
+  --color-salvia-clara: #8fb8aa;
+  --color-error-claro: #f28b82;
+  --color-borde-noche: #4a3a30;
+  --color-borde-noche-fuerte: #8e7a6a;
+  --color-borde-cuaderno-noche: #807468; /* contorno del formulario de noche: entre crema y sus renglones (4:1) */
+
+  /* Título: cartel de madera (claro) y pizarra de emplatado con tiza (oscuro) */
+  --color-madera-oscura: #5a3720;
+  --color-madera: #6b4226;
+  --color-madera-media: #7e4f2c;
+  --color-madera-veta: #8a5a34;
+  --color-madera-clara: #9a6a3e;
+  --color-laton: #f0d48a;
+  --color-laton-oscuro: #8a6a2a;
+  --color-cartel: #f3e9d6;
+  --color-cartel-borde: #eadcc4;
+  --color-pizarra: #2f3133;
+  --color-tiza: #f3f0e8;
+  --color-tiza-media: #d9d5cc;
+  --color-tiza-tenue: #c9c4ba;
+  --color-tiza-tomate: #f4a189;
+  --color-tiza-tomate-tenue: #e9967e;
+
+  /* Radios */
+  --radius-ficha: 0.375rem; /* fichas de recetario, casi rectas */
+  --radius-campo: 0.5rem; /* buscador, botones, inputs */
+  --radius-pestana: 0.75rem; /* solo esquinas de arriba: separadores de cuaderno */
+  --radius-cuaderno: 1rem; /* esquinas redondeadas de un cuaderno de verdad (formulario) */
+
+  /* Sombras */
+  --shadow-ficha: 0 1px 2px rgb(43 33 28 / 0.06), 0 8px 18px -8px rgb(43 33 28 / 0.22);
+  --shadow-ficha-alzada: 0 2px 4px rgb(43 33 28 / 0.08), 0 16px 28px -10px rgb(43 33 28 / 0.32);
+  --shadow-ficha-noche: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 22px -10px rgb(0 0 0 / 0.6); /* en oscuro la sombra marrón no se ve */
+  --shadow-hoja: 0 2px 4px rgb(0 0 0 / 0.12), 0 18px 36px -14px rgb(0 0 0 / 0.45);
+
+  /* Papel rayado del formulario: alto de cada renglón y posición de la línea roja del margen */
+  --spacing-renglon: 1.75rem;
+  --spacing-margen: 1.75rem;
+
+  /* Tamaño de cada cuadro del mantel */
+  --spacing-cuadro: 5.5rem; /* 88px: con 44px el mantel mareaba */
+
+  /* Animaciones de entrada (bonus). Cada --animate-* crea su clase animate-*;
+     se usan siempre con motion-safe: para respetar «reducir movimiento».
+     "backwards" y no "both": al acabar, la animación suelta el elemento y así
+     el hover de las fichas (que también usa translate) sigue funcionando. */
+  --animate-colgar: colgar 1s ease-out backwards;
+  --animate-entrada: entrada 0.5s ease-out backwards;
+
+  /* El cartel baja desde arriba y se balancea hasta quedarse quieto, como recién colgado */
+  @keyframes colgar {
+    0% {
+      opacity: 0;
+      translate: 0 -1.5rem;
+      rotate: -4deg;
+    }
+    45% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 3deg;
+    }
+    65% {
+      rotate: -1.5deg;
+    }
+    82% {
+      rotate: 0.75deg;
+    }
+    100% {
+      opacity: 1;
+      translate: 0 0;
+      rotate: 0deg;
+    }
+  }
+
+  /* Cada ficha sube 1rem mientras aparece */
+  @keyframes entrada {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Tipografías: Fraunces (títulos) y DM Sans (texto). Las carga next/font en
+   app/layout.tsx (se sirven desde mi propio dominio, sin pedir nada a Google)
+   y deja su nombre en las variables --font-fraunces y --font-dm-sans de <html>.
+   Va en un @theme «inline» porque el token apunta a otra variable: así Tailwind
+   escribe var(--font-fraunces) directamente en la clase font-display. */
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-dm-sans), system-ui, sans-serif;
 }
+
+/* ---- Utilidades propias (Tailwind no trae cuadros, vetas ni tiza) ---- */
+
+/* Mantel de cuadros: dos rayas de tomate semitransparente que al cruzarse dan el rojo oscuro */
+@utility mantel {
+  background-color: var(--color-papel);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-tomate) 55%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in srgb, var(--color-tomate) 55%, transparent) 50%, transparent 50%);
+  background-size: var(--spacing-cuadro) var(--spacing-cuadro);
+}
+
+/* El mismo mantel de noche: cuadros más apagados sobre café */
+@utility mantel-noche {
+  background-color: var(--color-cafe);
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-tomate) 45%, transparent) 50%, transparent 50%),
+    linear-gradient(color-mix(in srgb, var(--color-tomate) 45%, transparent) 50%, transparent 50%);
+  background-size: var(--spacing-cuadro) var(--spacing-cuadro);
+}
+
+/* Hoja de cuaderno: renglones finos en salvia y la línea roja del margen a la izquierda.
+   Las líneas son muy suaves para que el texto que queda encima se siga leyendo igual. */
+@utility papel-rayado {
+  background-color: var(--color-ficha);
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--spacing-margen) - 1px), color-mix(in srgb, var(--color-tomate) 45%, transparent) calc(var(--spacing-margen) - 1px) calc(var(--spacing-margen) + 1px), transparent calc(var(--spacing-margen) + 1px)),
+    repeating-linear-gradient(transparent 0 calc(var(--spacing-renglon) - 1px), color-mix(in srgb, var(--color-salvia) 20%, transparent) calc(var(--spacing-renglon) - 1px) var(--spacing-renglon));
+  /* 20% (no más): así el texto que cruza un renglón sigue pasando AA (tinta-suave 4.96:1, tomate 4.56:1) */
+}
+
+/* La misma hoja de noche: renglones crema muy tenues y margen tomate claro */
+@utility papel-rayado-noche {
+  background-color: var(--color-cafe-ficha);
+  background-image:
+    linear-gradient(90deg, transparent calc(var(--spacing-margen) - 1px), color-mix(in srgb, var(--color-tomate-claro) 40%, transparent) calc(var(--spacing-margen) - 1px) calc(var(--spacing-margen) + 1px), transparent calc(var(--spacing-margen) + 1px)),
+    repeating-linear-gradient(transparent 0 calc(var(--spacing-renglon) - 1px), color-mix(in srgb, var(--color-crema) 10%, transparent) calc(var(--spacing-renglon) - 1px) var(--spacing-renglon));
+}
+
+/* Marco de madera del cartel, con un clavito de latón en cada esquina */
+@utility cartel-marco {
+  padding: 0.5625rem;
+  border-radius: 0.3125rem;
+  background-image:
+    radial-gradient(circle, var(--color-laton) 0 1.6px, var(--color-laton-oscuro) 2.6px, transparent 3.2px),
+    radial-gradient(circle, var(--color-laton) 0 1.6px, var(--color-laton-oscuro) 2.6px, transparent 3.2px),
+    radial-gradient(circle, var(--color-laton) 0 1.6px, var(--color-laton-oscuro) 2.6px, transparent 3.2px),
+    radial-gradient(circle, var(--color-laton) 0 1.6px, var(--color-laton-oscuro) 2.6px, transparent 3.2px),
+    repeating-linear-gradient(176deg, var(--color-madera) 0 3px, var(--color-madera-media) 3px 7px, var(--color-madera-oscura) 7px 9px, var(--color-madera-veta) 9px 14px);
+  background-size: 18px 18px, 18px 18px, 18px 18px, 18px 18px, auto;
+  background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  box-shadow:
+    inset 0 1px 0 rgb(255 230 190 / 0.4),
+    inset 0 -2px 0 rgb(0 0 0 / 0.3),
+    0 7px 14px -6px rgb(60 30 10 / 0.55);
+  filter: none;
+}
+
+/* Panel pintado del cartel, algo más tostado en los bordes */
+@utility cartel-panel {
+  padding: 0.5rem 1.5rem 0.75rem;
+  border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 45%, var(--color-cartel) 55%, var(--color-cartel-borde));
+  box-shadow:
+    inset 0 0 0 1px rgb(60 30 10 / 0.4),
+    inset 0 2px 6px rgb(60 30 10 / 0.28);
+  clip-path: none;
+}
+
+/* Envoltorio de la pizarra: solo pone la sombra (clip-path recortaría una sombra propia) */
+@utility pizarra-sombra {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.55)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.6));
+}
+
+/* Pizarra de emplatado: piedra gris carbón con capas finas y bordes irregulares */
+@utility pizarra {
+  padding: 0.875rem 1.625rem 1.125rem;
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(178deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(3deg, rgb(0 0 0 / 0.12) 0 2px, transparent 2px 11px),
+    radial-gradient(ellipse at 22% 28%, rgb(255 255 255 / 0.08), transparent 55%),
+    radial-gradient(ellipse at 82% 85%, rgb(0 0 0 / 0.3), transparent 60%),
+    var(--color-pizarra);
+  box-shadow: none;
+  clip-path: polygon(0.8% 5%, 6% 0.8%, 18% 2.4%, 31% 0%, 47% 1.8%, 63% 0.4%, 78% 2.2%, 92% 0.3%, 99.4% 4%, 100% 24%, 98.8% 47%, 100% 71%, 99% 95%, 93% 100%, 76% 97.8%, 58% 100%, 41% 98.2%, 24% 100%, 9% 98.4%, 0.4% 95%, 1.2% 70%, 0% 45%, 1% 20%);
+}
+
+/* Letras de madera: la veta se recorta a la forma del texto */
+@utility texto-madera {
+  color: var(--color-madera);
+  background-image:
+    repeating-linear-gradient(97deg, rgb(255 230 190 / 0) 0 5px, rgb(255 230 190 / 0.22) 5px 6px, rgb(255 230 190 / 0) 6px 13px),
+    repeating-radial-gradient(ellipse 140% 60% at 20% 120%, var(--color-madera-oscura) 0 5px, var(--color-madera-media) 5px 10px, var(--color-madera-clara) 10px 12px, var(--color-madera) 12px 17px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.7)) drop-shadow(0 2px 1.5px rgb(60 30 10 / 0.35));
+
+  /* Modo de alto contraste del sistema: texto normal */
+  @media (forced-colors: active) {
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
+/* Letras de tiza: rayas de blancos casi iguales en diagonal */
+@utility texto-tiza {
+  color: var(--color-tiza);
+  background-image: repeating-linear-gradient(-24deg, var(--color-tiza) 0 2px, var(--color-tiza-media) 2px 3px, var(--color-tiza) 3px 5px, var(--color-tiza-tenue) 5px 6px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 1.5px rgb(243 240 232 / 0.45));
+
+  @media (forced-colors: active) {
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
+/* Tiza de color tomate, para la palabra destacada */
+@utility texto-tiza-tomate {
+  color: var(--color-tiza-tomate);
+  background-image: repeating-linear-gradient(-24deg, var(--color-tiza-tomate) 0 2px, var(--color-tiza-tomate-tenue) 2px 3px);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  @media (forced-colors: active) {
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
