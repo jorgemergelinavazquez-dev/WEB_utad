@@ -250,6 +250,25 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 8. Panel de filtros plegable en móvil
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > sí, haz el panel plegable en móvil
+- **Qué hizo:**
+  - **Dos presentaciones del mismo panel:** en escritorio (`lg`, desde 1024px) sigue siempre abierto. En móvil y tablet va dentro de un `<details>`, que se pliega sin JavaScript, se abre solo si hay filtros puestos (`open={elegidos > 0}`) y en el resumen dice cuántos hay («Filters · 1 on»), con una flecha que gira al abrir (`group-open:rotate-90`, solo con `motion-safe`).
+  - **Por qué dos versiones:** un `<details>` cerrado no se puede abrir solo con CSS en todos los navegadores. La versión que no toca tiene `display: none`, así que no se lee ni se tabula dos veces, y los ids llevan un prefijo para no repetirse.
+  - **Comprobaciones:** con Chrome sin ventana, a 360px:
+    - Plegado, el panel mide 62px y el título de resultados sube de 1040px a 508px.
+    - Se abre con un toque y con Enter desde el teclado (el `summary` mide 44px y tiene foco visible).
+    - Al pulsar Pasta vuelve abierto con «· 1 on».
+    - En escritorio se ve el panel de siempre y el `<details>` no.
+    - Lint, `tsc`, 38 tests y build pasan.
+- **Archivos tocados:** `src/components/PanelFiltros.tsx` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:** Ninguno en la app. En la prueba, la IA midió las chapas «visibles» con su tamaño en pantalla y le salían 14 también con el panel cerrado, porque Chrome oculta el contenido de un `<details>` cerrado con `content-visibility` y esa medida no sirve. Se comprobó con el alto del panel y con las capturas.
+- **Cambios / rechazos:** Ninguno. Lo propuso la IA al terminar la entrada 7 y yo lo acepté.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
