@@ -301,6 +301,48 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 10. Paso 7: mi API (/api/recetas) con almacén en memoria y todos los códigos de estado
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 7
+- **Qué hizo:**
+  - **Documentación primero:** leyó `route.md` y `route-handlers.md` de Next 16. Los Route Handlers no se guardan en caché por defecto (ni el `GET`), un método no exportado da 405 automáticamente y `params` es una `Promise`.
+  - **`src/lib/almacen.ts`:**
+    - Recetas en `globalThis.__recetas` (no en un array del módulo, porque páginas y Route Handlers se empaquetan por separado).
+    - La semilla es la tortilla del `db.json` de la M4/M5, ordenada y con las instrucciones en inglés; la receta corrupta de la demo de Zod no se copió.
+    - `listarRecetas`, `buscarReceta`, `crearReceta` (`id` con `crypto.randomUUID()` y `creadaEn` los pone el servidor, las más nuevas primero), `borrarReceta`, `reiniciarAlmacen` (para los tests) y `sinEmail`.
+  - **Decisión de privacidad de la IA:** el API nunca devuelve el email. Se guarda, pero si el `GET` lo incluyera, cualquiera podría leer los emails de todos con un `curl`; en la M5 ya era «se guarda, pero nunca se muestra».
+  - **`api/recetas/route.ts`:**
+    - `GET` → 200 con el array.
+    - `POST`: si `request.json()` lanza → 400 `{ error: 'Invalid JSON' }`; si no pasa `esquemaReceta.safeParse` (el **mismo** esquema del formulario) → 400 con `z.flattenError` (`formErrors` y `fieldErrors`); si es correcto → 201 con la receta **limpia de Zod** y la cabecera `Location: /api/recetas/<id>`.
+  - **`api/recetas/[id]/route.ts`:** `await params`. `GET` → 200 o 404 `{ error: 'Not found' }`. `DELETE` → 204 con `new Response(null)` (sin cuerpo) o 404.
+  - **Tests** en `src/app/api/recetas/route.test.ts` (punto 3 de «Tests», adelantado), 9 casos:
+    - El `GET` con la semilla y sin email.
+    - Un `POST` válido da 201 con `Location` y la receta aparece en el `GET`.
+    - El cliente no puede elegir el `id` ni la fecha.
+    - Un `POST` que no pasa Zod da 400 con los campos que fallan y no se guarda.
+    - Texto que no es JSON, JSON a medias y cuerpo vacío dan 400 «Invalid JSON».
+    - `GET`/`DELETE` de un id inexistente dan 404.
+    - `DELETE` da 204 sin cuerpo, y después el `GET` de esa receta da 404.
+  - **Prueba con `curl` contra `npm run dev`:**
+    - `GET` → 200 con la tortilla y sin email.
+    - Un `POST` con espacios, el tiempo como texto y los ingredientes en líneas → 201, `Location` y los datos limpios (`"Gazpacho"`, `15`, array).
+    - `GET` de la creada → 200.
+    - `POST` inválido → 400 con 8 campos explicados, incluida la regla «A Beef recipe can’t be vegetarian or vegan».
+    - `POST` con un cuerpo que no es JSON → 400.
+    - `DELETE` → 204, y después `GET` → 404 y `DELETE` → 404.
+    - `PUT /api/recetas` y `PATCH /api/recetas/:id` → 405 (de Next).
+  - **Mensaje de alérgenos:** en esa prueba el error de `alergenos` salía con el mensaje técnico de Zod («Invalid option: expected one of…»), porque el mensaje propio estaba en el array y no en cada elemento. Se puso también en el `z.enum` y quedó comprobado: «Pick allergens from the list.».
+  - `ignoreRestSiblings` en la regla `no-unused-vars` de ESLint, con un comentario, para el patrón `const { email, ...publica } = receta`.
+  - Lint, `tsc`, 49 tests y build pasan (`/api/recetas` y `/api/recetas/[id]` son dinámicas).
+- **Archivos tocados:** `src/lib/almacen.ts`, `src/app/api/recetas/route.ts`, `src/app/api/recetas/[id]/route.ts` y `src/app/api/recetas/route.test.ts` (nuevos), `src/schemas/receta.ts`, `eslint.config.mjs`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - El mensaje de error de `alergenos` (de la entrada 4) no se aplicaba a los valores desconocidos. Se vio en la respuesta del `curl` con un alérgeno inventado («gluten»).
+  - El primer `sinEmail` daba un aviso de ESLint (`'_email' is defined but never used`). Lo detectó `npm run lint`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia

@@ -11,6 +11,9 @@ const eslintConfig = defineConfig([
       // next/image queda fuera del temario de la asignatura. Siempre llevan alt
       // (vacío si el nombre de la receta ya está escrito al lado).
       "@next/next/no-img-element": "off",
+      // const { email, ...publica } = receta: «email» se saca solo para quitarlo
+      // del resto. ignoreRestSiblings hace que ese patrón no cuente como variable sin usar.
+      "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }],
     },
   },
   // Override default ignores of eslint-config-next.

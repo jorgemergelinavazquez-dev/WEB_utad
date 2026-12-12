@@ -94,7 +94,11 @@ const campos = z.object({
     }),
 
   // Checkboxes: RHF devuelve un array con los valores marcados. Puede ir vacío.
-  alergenos: z.array(z.enum(valores(ALERGENOS)), { error: 'Pick allergens from the list.' }),
+  // El mensaje va en el enum (cada elemento) y en el array: si solo estuviera en
+  // el array, un valor desconocido («gluten») daría el mensaje técnico de Zod.
+  alergenos: z.array(z.enum(valores(ALERGENOS), { error: 'Pick allergens from the list.' }), {
+    error: 'Pick allergens from the list.',
+  }),
 });
 
 type CamposReceta = z.output<typeof campos>;
