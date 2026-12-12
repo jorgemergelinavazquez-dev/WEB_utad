@@ -343,6 +343,42 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 11. Paso 8: «My recipes» con React Hook Form, Zod y TanStack Query contra mi API
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 8
+- **Qué hizo:**
+  - Instaló `@tanstack/react-query`, `react-hook-form` y `@hookform/resolvers`.
+  - **Frontera servidor/cliente:** `mis-recetas/page.tsx` es **Server Component** (título, explicación y un `<details>` nativo «+ Add recipe / ✕ Close form» que pliega el formulario sin JavaScript; en la M5 era un `useState`). `mis-recetas/layout.tsx` (Server) monta `Providers` solo en esa ruta. Las hojas Client son tres:
+    - `Providers`: el `QueryClient` con `useState`, para no compartir la caché entre peticiones en el servidor.
+    - `FormularioReceta`: React Hook Form con `zodResolver(esquemaReceta)` y `useMutation`.
+    - `ListaMisRecetas`: `useQuery(['misRecetas'])` y `useMutation` para borrar.
+    - En el build, `/mis-recetas` sale **estática**: las peticiones al API las hace el cliente.
+  - **`src/lib/mis-recetas-api.ts`:** `obtenerMisRecetas`, que valida con Zod cada receta que llega, descarta las corruptas y avisa (bonus de la M4); `crearReceta` y `borrarReceta`. `ErrorApi` lleva los errores por campo de un 400.
+  - **Formulario** (de la M5, en TypeScript):
+    - Toda la validación sale del esquema.
+    - Tras crear, `invalidateQueries(['misRecetas'])`, se vacía el formulario y sale un mensaje de éxito.
+    - Si el servidor rechazara un campo (400 de Zod), el error se pinta debajo de ese campo con `setError`.
+    - El email lleva la ayuda «Never shown to anyone.» y se quitó el botón Cancel, porque ya cierra el `<details>`.
+  - **Lista:** las fichas de la M5 con un botón «Delete» (con `aria-label` «Delete <nombre>» para que no haya cinco «Delete» iguales para el lector de pantalla). Pide confirmación con `confirm()`, enseña «Deleting…» en esa ficha y, al terminar, `invalidateQueries`.
+  - **`Boton.tsx`** pasado a TypeScript.
+  - **Comprobaciones con Chrome sin ventana contra `npm run dev`:**
+    - La lista carga (tortilla y Gazpacho, de las pruebas del paso 7).
+    - El formulario se abre.
+    - Al enviarlo vacío salen 8 errores, el foco va a «Recipe name» y el grupo de radios queda `aria-invalid`.
+    - Con datos válidos (nombre con espacios, ingredientes con líneas vacías) sale «✅ “Salmorejo” is now in My recipes.», el formulario se vacía y se ve `POST /api/recetas` y después `GET /api/recetas`; Salmorejo aparece la primera.
+    - «Delete Salmorejo» → `confirm()` → `DELETE /api/recetas/<id>` y después `GET`, y desaparece.
+    - Sin scroll horizontal a 360px y sin avisos en la consola.
+  - Lint, `tsc`, 49 tests y build pasan.
+- **Archivos tocados:** `src/lib/mis-recetas-api.ts`, `src/components/Providers.tsx`, `src/components/FormularioReceta.tsx`, `src/components/ListaMisRecetas.tsx`, `src/components/Boton.tsx`, `src/app/mis-recetas/layout.tsx` y `src/app/mis-recetas/page.tsx` (todos nuevos), `package.json`, `package-lock.json`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:**
+  - **`aria-invalid` en cada radio** (copiado del formulario de la M5): en ARIA un radio suelto no admite `aria-invalid`, que va en el grupo. Lo detectó `npm run lint` (`jsx-a11y/role-supports-aria-props`). Se puso `role="radiogroup"` y `aria-invalid` en los `<fieldset>`.
+  - **Botón «✕ Close form» ilegible al pasar el ratón:** el fondo tomate del `hover` del estado cerrado quedaba debajo del texto tomate del estado abierto. Lo vio la IA en la captura móvil en oscuro. Se añadió `group-open:hover` y se comprobaron los colores de los 4 estados en los dos temas.
+  - En las pruebas, un selector de la IA (`#lista-titulo ~ ul`) no encontraba las fichas y una espera fallida dejó un Salmorejo de prueba creado. Se corrigió el selector y se borró el sobrante con el API antes de repetir.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
