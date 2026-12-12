@@ -446,6 +446,35 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 14. Paso 10: revisión de la frontera servidor/cliente
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 10
+- **Qué hizo:**
+  - **Inventario:** buscó todos los `'use client'`. Son 9: `BotonTema`, `EnlaceNav`, `BotonFavorito`, `ListaFavoritas`, `ContadorFavoritas`, `FormularioReceta`, `ListaMisRecetas`, `Providers` y `error.tsx`.
+  - **Que no falte ni sobre ninguno:** cruzó esa lista con todos los usos de hooks y eventos (`useState`, `useEffect`, `usePathname`, `useQuery`, `useForm`, `onClick`…). Los únicos archivos sin directiva donde aparecen (`Buscador`, `TarjetaReceta`, `DetalleReceta`, `Boton`, `mis-recetas/page.tsx`, `mealdb.ts`) solo los nombran en comentarios. `favoritas.ts` es un módulo de hooks que solo importan Client Components.
+  - **Por qué es necesario cada uno:**
+    - `BotonTema`: `localStorage`, `<html>` y `onClick`.
+    - `EnlaceNav`: `usePathname`; un layout no conoce la ruta actual.
+    - `BotonFavorito`: `localStorage` y `onClick`.
+    - `ListaFavoritas` y `ContadorFavoritas`: `localStorage`.
+    - `FormularioReceta`: React Hook Form.
+    - `ListaMisRecetas`: TanStack Query y la confirmación de borrar.
+    - `Providers`: contexto de React.
+    - `error.tsx`: lo exige Next.
+    - Todos son **hojas**: las barras, fichas, detalle y páginas que los contienen siguen siendo Server Components.
+  - **La frontera de datos:** de Server a Client solo cruzan datos planos (la receta a `BotonFavorito`, `href` a `EnlaceNav`) y children ya pintados (las páginas dentro de `Providers`, el contador dentro de `EnlaceNav`); nunca funciones.
+  - **Prueba en producción** (`npm run build` + `npm start`), descargando los scripts de cada página y buscando huellas de cada librería:
+    - TanStack Query, React Hook Form y Zod **solo** en `/mis-recetas` (~770 KB frente a ~570 KB del resto, sin comprimir).
+    - `mealdb.ts`, la URL de TheMealDB, `almacen.ts` y `filtros.ts` en **ninguna** página.
+    - El módulo de favoritas en todas, por el contador de la pestaña.
+  - Actualizó la lista de Client Components del `CLAUDE.md` con el resultado.
+- **Archivos tocados:** `CLAUDE.md` y `PROMPTS.md` (no hizo falta cambiar código).
+- **Errores de la IA y cómo se detectaron:** En la prueba de los scripts, la primera huella de React Hook Form (`useForm|register(`) era demasiado genérica y salía en todas las páginas, porque `register(` también aparece en el propio React. Se repitió con cadenas exclusivas de React Hook Form y quedó claro que solo está en `/mis-recetas`.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
