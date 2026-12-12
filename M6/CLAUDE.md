@@ -251,7 +251,10 @@ El almacén de «My recipes» vive en la memoria del proceso del servidor. En lo
       - `mis-recetas-api` (descarta las recetas corruptas, el bonus de la M4).
       - `ListaMisRecetas` (confirmación de borrar con foco y Escape; «Yes, delete» → `DELETE` y desaparece).
     - **Mutaciones comprobadas:** cada test nuevo se puso en rojo rompiendo a propósito el código que protege.
-13. ⬜ **Cierre:** README completo, `npm run lint`, `npm run build` y `npm run test:run` sin errores, comprobar el 404 de verdad en `npm start`, repo limpio y al menos 5 commits con sentido.
+13. ✅ (2026-12-13, entrada 18 de `PROMPTS.md`)
+    - **README completo:** URL de producción; qué cambia respecto a la M4 y la M5; cómo arrancar; rutas; estructura; tabla de los 9 `'use client'`; tabla del API; caché y errores; tests con su porqué y las dos regresiones; limitaciones medidas en Vercel; **Uso de IA** con los errores reales de `PROMPTS.md` y cómo se detectaron; **Autopsia elegida por Jorge: cómo se combinan los filtros**.
+    - **Revisión final:** lint, `tsc`, 147 tests al 100 % y build en verde; `npm start` da 200, 308, 404 de verdad y 307; nada prohibido versionado; 13 commits.
+    - **Cierre:** README completo, `npm run lint`, `npm run build` y `npm run test:run` sin errores, comprobar el 404 de verdad en `npm start`, repo limpio y al menos 5 commits con sentido.
 
 ## Notas de trabajo
 - Los comandos de terminal me piden permiso; leer archivos no. Para leer, usa tu herramienta de lectura y no la terminal, y agrupa los comandos para pedir permiso las menos veces posibles.

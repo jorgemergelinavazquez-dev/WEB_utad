@@ -573,6 +573,51 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 18. Paso 13: README completo y revisión final
+- **Fecha:** 2026-12-13
+- **Prompt:**
+  > hecho el commit, sigue con el paso 13
+
+  (respuesta a la pregunta de la IA sobre qué episodio usar como Autopsia: «Cómo combinan los filtros»)
+- **Qué hizo:**
+  - **Me preguntó qué episodio quería como Autopsia**, porque la defensa contrasta lo que diga con el README. Elegí el diseño de los filtros.
+  - **Escribió el README completo**, sin copiar el de la M5. Lleva:
+    - La URL de producción y una tabla de lo que cambia respecto a la M4 y la M5.
+    - Cómo arrancar, las rutas (fichero y tipo de render), los layouts anidados, el grupo `(listado)` y el slug, y la estructura.
+    - Servidor y cliente: la tabla de los 9 `'use client'`, lo que se queda en el servidor y la prueba del JavaScript por página.
+    - Mi API, con la tabla de métodos y códigos y por qué Route Handler y no Server Action.
+    - Data fetching: la caché de cada petición, por qué el catálogo completo, los errores y 404, la trampa del `loading.tsx` y `retry` frente a `reset`.
+    - Tests: el inventario con qué bug cazaría cada uno, las mutaciones y las dos regresiones, contando con honestidad que la segunda se escribió después del arreglo.
+    - Limitaciones medidas en Vercel.
+    - **Uso de IA**: qué instrucciones le di, una tabla con los errores reales de la IA y cómo se detectó cada uno (los que vi yo en el navegador, en primer lugar), qué decidí yo y qué decisiones de la IA acepté.
+    - **Autopsia**: cómo se combinan los filtros, con lo que pasó, lo que descubrió la IA, lo que decidí, la alternativa descartada y lo que aprendí.
+    - Todo lo de Uso de IA y Autopsia está sacado de este registro.
+  - **Revisión final:**
+    - `npm run lint` limpio, `tsc` sin errores, `npm run test:coverage` con 147 tests y 100 % en las cuatro métricas, y `npm run build` correcto.
+    - En `npm start`: `/` 200, `/recetas` 200, detalle 200, slug equivocado 308, receta inexistente y `/recetas/abc` 404, aleatoria 307, URL inexistente 404 y API 200.
+    - En git no hay nada prohibido (`node_modules`, `.next`, `.env.local`, `coverage`, `next-env.d.ts`) y hay 13 commits en la rama `M6`.
+- **Archivos tocados:** `README.md`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:** Ninguno en este paso.
+- **Cambios / rechazos:** Elegí la Autopsia (los filtros).
+
+---
+
+## 19. «¿Por qué al abrir la página no empiezo en la portada?»
+- **Fecha:** 2026-12-13
+- **Prompt:**
+  > antes de hacer el comit, porque al abrir la pagina no empiezo en la portada?
+
+  (respuesta a la pregunta de la IA: la barra de direcciones muestra otra URL, por ejemplo `/recetas`)
+- **Qué hizo:**
+  - Antes de suponer nada, comprobó que la app no redirige desde `/`. Con `curl`, `/` responde 200 sin redirección en local y en Vercel, y el HTML es el de la portada. `next.config.ts` no tiene redirecciones, y en el código solo redirigen el slug equivocado (308) y «Surprise me» (307).
+  - Me preguntó qué veía exactamente. Como la barra mostraba otra URL, concluyó que es el **autocompletado del navegador**, que completa la dirección con la página más visitada de ese sitio, o la restauración de pestañas.
+  - Me explicó cómo comprobarlo (una ventana de incógnito entra directamente en la portada) y cómo quitar la sugerencia (Mayús+Supr sobre ella en Chrome).
+- **Archivos tocados:** `PROMPTS.md` (no hizo falta cambiar código).
+- **Errores de la IA y cómo se detectaron:** Ninguno.
+- **Cambios / rechazos:** Ninguno.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
