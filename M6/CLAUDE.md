@@ -226,7 +226,12 @@ El almacén de «My recipes» vive en la memoria del proceso del servidor. En lo
 8. ✅ (2026-12-12, entrada 11 de `PROMPTS.md`: la página es Server Component y queda estática; el formulario se pliega con un `<details>` nativo en vez de un `useState`; las hojas Client son `Providers`, `FormularioReceta` y `ListaMisRecetas`; `src/lib/mis-recetas-api.ts` llama al API desde el navegador y valida con Zod lo que llega; si el `POST` devuelve un 400 de Zod, los errores se pintan en su campo con `setError`; borrar pide confirmación con `confirm()`) **«My recipes»:** `Providers`, `FormularioReceta` (React Hook Form + Zod) y `ListaMisRecetas` (TanStack Query) contra mi API, con borrar.
 9. ✅ (2026-12-12, entrada 12 de `PROMPTS.md`: almacén `src/lib/favoritas.ts` con `useSyncExternalStore` (clave `recetario:favoritas` de la M5; el snapshot es el texto guardado); hojas Client `BotonFavorito` (invisible hasta hidratar, `aria-pressed` con nombre fijo), `ListaFavoritas` y `ContadorFavoritas` (en la pestaña); test 4 de «Tests» hecho con `BotonFavorito.test.tsx`; `cleanup()` de React Testing Library en `vitest.setup.ts`. A petición de Jorge, el borrado de «My recipes» ya no usa `window.confirm()` (que pone «localhost:3000 dice»), sino una confirmación dentro de la ficha) **Favoritas:** `BotonFavorito` y `/favoritas`.
 10. ✅ (2026-12-12, entrada 14 de `PROMPTS.md`: 9 `'use client'`, todos necesarios; los hooks y eventos que aparecen en archivos sin directiva son solo comentarios; ninguna función cruza la frontera, solo datos y children; JavaScript por página comprobado en producción) **Revisión de la frontera servidor/cliente:** lista de todos los `'use client'` y por qué; comprobar que ninguno sobra.
-11. ⬜ **Despliegue en Vercel** (me guías) y URL en el README.
+11. ✅ **Despliegue en Vercel** (me guías) y URL en el README. Hecho el 2026-12-12 (entrada 15 de `PROMPTS.md`): **https://recipebox-weld.vercel.app**, con rama de producción `M6`, Root Directory `M6` y `MEALDB_URL` en Vercel. Comprobado en producción:
+    - Páginas 200, 308 y 307, y **404 de verdad**.
+    - API 201, 400, 405, 204 y 404, sin email en las respuestas.
+    - Consola limpia en Chrome.
+    - **Limitación de memoria demostrada:** un `POST` dio 201 a las 23:11:21 y después el `GET` de esa receta dio 404 diez veces seguidas (contestaba otra instancia). Ya está escrita en «Limitaciones» del README.
+    - Cada push a `M6` vuelve a desplegar solo.
 12. ⬜ **Tests** (sección «Tests»).
 13. ⬜ **Cierre:** README completo, `npm run lint`, `npm run build` y `npm run test:run` sin errores, comprobar el 404 de verdad en `npm start`, repo limpio y al menos 5 commits con sentido.
 

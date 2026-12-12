@@ -475,6 +475,39 @@ Cada entrada lleva la fecha, mi prompt copiado literalmente (con sus erratas), q
 
 ---
 
+## 15. Paso 11: despliegue en Vercel (guía)
+- **Fecha:** 2026-12-12
+- **Prompt:**
+  > hecho el commit, sigue con el paso 11
+- **Qué hizo:**
+  - Comprobó que la rama `M6` está publicada y al día en GitHub (`origin/M6` en el último commit) y que el único `.env` versionado es `.env.example`.
+  - **Me dio la guía paso a paso** para hacerlo yo en vercel.com:
+    1. Importar `WEB_utad` con el nombre de proyecto `recipebox`, Framework Next.js, **Root Directory = `M6`** y la variable **`MEALDB_URL`**.
+    2. Avisó de que el primer despliegue puede fallar porque Vercel usa la rama por defecto (`main`), donde no existe la carpeta `M6`.
+    3. Cambiar la rama de producción a **`M6`** (Settings → Environments → Production → Branch Tracking, o Settings → Git en versiones anteriores del panel).
+    4. Volver a desplegar desde `M6` y pasarle la URL de producción para comprobarla.
+  - **Despliegue hecho por mí.** Prompts posteriores:
+    > Ya está desplegado en Vercel: https://recipebox-weld.vercel.app (rama de producción M6, Root Directory M6, MEALDB_URL configurada). Ponla al principio del README y sigue con lo que tenías pensado de comprobar en producción. tengo q hacer algo ahora con vercel o ya se queda ahi subido para siempre?
+
+    > sigue currando
+  - **Comprobaciones en producción con `curl`:**
+    - Páginas 200; `/recetas/52772-loquesea` y `/recetas/52772` → 308; `/recetas/99999999-no-existe` y `/recetas/abc` → **404 de verdad** (con el título «Recipe not found»).
+    - `/recetas/aleatoria` → 307 y una URL inexistente → 404.
+    - La portada se sirve desde la CDN (`X-Vercel-Cache: HIT`, porque es estática) y el catálogo de 791 recetas se carga.
+    - API: `POST` válido → 201 con `Location` y los datos limpios (sin email); inválido → 400; sin JSON → 400; `PUT` → 405; `DELETE` → 204 y después 404.
+  - **Limitación de memoria de Vercel, demostrada:**
+    - En una primera prueba no se notó: las 20 lecturas encontraron la receta, porque contestaba siempre la misma instancia.
+    - En la segunda, una receta creada con `POST` (201, a las 23:11:21) dio **404 diez veces seguidas** a los pocos segundos, y la lista solo tenía la semilla.
+    - Se escribió con esos datos la sección «Limitaciones» del README.
+  - **Recorrido con Chrome sin ventana por la web desplegada:** el tema cambia, los filtros Pasta + Vegetarian dan 12 recetas con 6 carnes apagadas, la favorita se guarda («★ Favorites (1)»), «My recipes» carga desde el API y no hay avisos en la consola.
+  - **README:** la URL de producción arriba del todo y la sección «Limitaciones» completa.
+  - **Respuesta a mi pregunta:** el despliegue se queda publicado, sin hacer nada más. Cada push a `M6` vuelve a desplegar solo, y el plan gratuito (Hobby) no caduca. Solo hay que no borrar el proyecto de Vercel.
+- **Archivos tocados:** `README.md`, `CLAUDE.md` y `PROMPTS.md`.
+- **Errores de la IA y cómo se detectaron:** Una comprobación de la IA en PowerShell mostró la lista vacía; era un detalle de PowerShell 5 con `ConvertFrom-Json` (pasa el array como un solo objeto), no un fallo del API. Se repitió de otra forma y salió bien.
+- **Cambios / rechazos:** Ninguno. El despliegue en vercel.com lo hice yo.
+
+---
+
 <!-- Claude Code: deja la lista de candidatos para la Autopsia siempre al final. -->
 
 ## Candidatos para la Autopsia
